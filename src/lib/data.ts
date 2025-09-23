@@ -1,4 +1,4 @@
-import { SummaryData, DailyVisitor, TopBlog, Hero, Faq, PaginatedBlogs, Blog } from '@/lib/definitions';
+import { SummaryData, DailyVisitor, TopBlog, Hero, Faq, PaginatedBlogs, Blog, Project } from '@/lib/definitions';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
@@ -118,6 +118,36 @@ export async function getBlogById(token: string, id: number): Promise<Blog | nul
         return await response.json();
     } catch (error) {
         console.error(`Error fetching Blog with id ${id}:`, error);
+        return null;
+    }
+}
+
+export async function getProjects(token: string): Promise<Project[]> {
+  const headers = await getAuthHeaders(token);
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects`, { headers, cache: 'no-store' });
+    if (!response.ok) {
+      console.error('Failed to fetch Projects:', response.status);
+      return [];
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching Projects:", error);
+    return [];
+  }
+}
+
+export async function getProjectById(token: string, id: number): Promise<Project | null> {
+    const headers = await getAuthHeaders(token);
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects/${id}`, { headers, cache: 'no-store' });
+        if (!response.ok) {
+            console.error(`Failed to fetch Project with id ${id}:`, response.status);
+            return null;
+        }
+        return await response.json();
+    } catch (error) {
+        console.error(`Error fetching Project with id ${id}:`, error);
         return null;
     }
 }

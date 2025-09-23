@@ -369,3 +369,78 @@ export async function deleteBlog(id: number) {
 
     revalidatePath('/dashboard/blogs');
 }
+
+// --- PROJECT ACTIONS ---
+const projectSchema = z.object({
+    title: z.string().min(1, 'Title is required'),
+    description: z.string().nullable(),
+    location: z.string().nullable(),
+    picture_upload: z
+        .any()
+        .refine((file) => !file || file.size <= MAX_FILE_SIZE, `Max image size is 1MB.`)
+        .refine(
+            (file) => !file || ACCEPTED_IMAGE_TYPES.includes(file.type),
+            'Only .jpg, .jpeg, .png formats are supported.'
+        )
+        .optional(),
+});
+
+export async function saveProject(id: number | null, prevState: any, formData: FormData) {
+    const validatedFields = projectSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+
+    const url = id ? `${API_BASE_URL}/api/v1/admin/projects/${id}` : `${API_BASE_URL}/api/v1/admin/projects`;
+    if (id) {
+        formData.append('_method', 'PUT');
+    }
+
+    try {
+        const headers = await getAuthHeaders(true); // multipart
+        const response = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: formData,
+        });
+
+        const result = await response.json();
+        
+        if (!response.ok) {
+            console.error('API Error:', result);
+            return { message: result.message || `Failed to ${id ? 'update' : 'create'} project.` };
+        }
+
+    } catch (e) {
+        if (e instanceof Error) return { message: e.message };
+        return { message: 'An unexpected error occurred.' };
+    }
+
+    revalidatePath('/dashboard/projects');
+    redirect('/dashboard/projects');
+}
+
+export async function deleteProject(id: number) {
+    try {
+        const headers = await getAuthHeaders();
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects/${id}`, {
+            method: 'DELETE',
+            headers,
+        });
+
+        if (!response.ok) {
+            const result = await response.json();
+            throw new Error(result.message || 'Failed to delete project.');
+        }
+    } catch (error) {
+        if (error instanceof Error) {
+            return { message: error.message };
+        }
+        return { message: 'An unexpected error occurred' };
+    }
+
+    revalidatePath('/dashboard/projects');
+}

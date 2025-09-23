@@ -12,6 +12,7 @@ import {
   ChevronRight,
   HelpCircle,
   Newspaper,
+  Briefcase,
 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -73,6 +74,12 @@ export function DashboardClientLayout({
       icon: Newspaper,
       href: '/dashboard/blogs',
       isActive: pathname.startsWith('/dashboard/blogs'),
+    },
+    {
+      title: 'Projects',
+      icon: Briefcase,
+      href: '/dashboard/projects',
+      isActive: pathname.startsWith('/dashboard/projects'),
     },
   ];
 
@@ -190,6 +197,8 @@ export function DashboardClientLayout({
                     ? 'FAQs'
                     : pathname.startsWith('/dashboard/blogs')
                     ? 'Blogs'
+                    : pathname.startsWith('/dashboard/projects')
+                    ? 'Projects'
                     : 'Dashboard'}
                 </h2>
                 <p className="text-sm text-gray-500">

@@ -63,3 +63,11 @@ export type PaginatedBlogs = {
   per_page: number;
   total: number;
 };
+
+export type Project = {
+  id: number;
+  title: string;
+  description: string | null;
+  location: string | null;
+  picture_upload: string | null;
+};
