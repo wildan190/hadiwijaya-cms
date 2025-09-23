@@ -2,9 +2,12 @@
 
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { createSession, deleteSession, getSession } from '@/lib/session';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
+
+// --- AUTH ACTIONS ---
 
 const registerSchema = z
   .object({
@@ -110,4 +113,128 @@ export async function logout() {
   }
   await deleteSession();
   redirect('/login');
+}
+
+
+// --- HERO ACTIONS ---
+
+const heroSchema = z.object({
+  title: z.string().min(1, 'Title is required').max(255),
+  subtitle: z.string().max(255).nullable(),
+});
+
+type HeroFormState = {
+  message?: string;
+  errors?: {
+    title?: string[];
+    subtitle?: string[];
+    _form?: string[];
+  };
+};
+
+async function getAuthHeaders() {
+    const session = await getSession();
+    if (!session?.token) {
+        throw new Error("Not authenticated");
+    }
+    return {
+        'Authorization': `Bearer ${session.token}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+    };
+}
+
+export async function createHero(prevState: HeroFormState, formData: FormData): Promise<HeroFormState> {
+  const validatedFields = heroSchema.safeParse({
+    title: formData.get('title'),
+    subtitle: formData.get('subtitle'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Invalid data provided.',
+    };
+  }
+
+  try {
+    const headers = await getAuthHeaders();
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/heroes`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(validatedFields.data),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      return { message: result.message || 'Failed to create hero.' };
+    }
+
+  } catch (error) {
+    return { message: 'An unexpected error occurred.' };
+  }
+
+  revalidatePath('/dashboard/heroes');
+  return { message: 'Hero created successfully.' };
+}
+
+export async function updateHero(id: number, prevState: HeroFormState, formData: FormData): Promise<HeroFormState> {
+   const validatedFields = heroSchema.safeParse({
+    title: formData.get('title'),
+    subtitle: formData.get('subtitle'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Invalid data provided.',
+    };
+  }
+  
+  try {
+    const headers = await getAuthHeaders();
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/heroes/${id}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(validatedFields.data),
+    });
+
+     const result = await response.json();
+
+    if (!response.ok) {
+      return { message: result.message || 'Failed to update hero.' };
+    }
+  } catch (e) {
+    return { message: 'An unexpected error occurred.' };
+  }
+
+  revalidatePath('/dashboard/heroes');
+  return { message: 'Hero updated successfully.' };
+}
+
+export async function deleteHero(id: number) {
+    try {
+        const headers = await getAuthHeaders();
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/heroes/${id}`, {
+            method: 'DELETE',
+            headers: {
+                ...headers,
+                'Content-Type': 'application/json' // Not strictly needed for DELETE but good practice
+            },
+        });
+
+        if (!response.ok) {
+            const result = await response.json();
+            throw new Error(result.message || 'Failed to delete hero.');
+        }
+
+    } catch (error) {
+        if (error instanceof Error) {
+            return { message: error.message };
+        }
+        return { message: 'An unexpected error occurred' };
+    }
+
+    revalidatePath('/dashboard/heroes');
 }

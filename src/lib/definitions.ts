@@ -30,3 +30,9 @@ export type SessionPayload = {
   token: string;
   expiresAt: Date;
 };
+
+export type Hero = {
+  id: number;
+  title: string;
+  subtitle: string | null;
+};

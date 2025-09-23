@@ -1,10 +1,9 @@
 import * as React from 'react';
 import Link from 'next/link';
 import {
-  BarChart,
   LayoutDashboard,
   LogOut,
-  User,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -32,18 +31,45 @@ import { Logo } from '@/components/icons';
 import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { logout } from '@/lib/actions';
+import { usePathname } from 'next/navigation';
 
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  return <Layout>{children}</Layout>;
+}
 
-  if (!session) {
-    redirect('/login');
-  }
+function Layout({ children }: { children: React.ReactNode }) {
+    const pathname = usePathname();
+    const [session, setSession] = React.useState<any>(null);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        getSession().then(s => {
+            if (!s) {
+                redirect('/login');
+            } else {
+                setSession(s);
+            }
+            setLoading(false);
+        });
+    }, []);
+
+    if (loading) {
+        return (
+             <div className="flex min-h-screen items-center justify-center">
+                <p>Loading...</p>
+            </div>
+        );
+    }
+    
+    if (!session) {
+        return null;
+    }
+
 
   const user = session.user;
   const userInitials = user.name?.split(' ').map(n => n[0]).join('') || 'A';
@@ -61,10 +87,18 @@ export default async function DashboardLayout({
           <SidebarContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive>
+                <SidebarMenuButton asChild isActive={pathname === '/dashboard'}>
                   <Link href="/dashboard">
                     <LayoutDashboard />
                     Dashboard
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/heroes')}>
+                  <Link href="/dashboard/heroes">
+                    <ImageIcon />
+                    Heroes
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

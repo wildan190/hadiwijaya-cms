@@ -1,4 +1,4 @@
-import { SummaryData, DailyVisitor, TopBlog } from '@/lib/definitions';
+import { SummaryData, DailyVisitor, TopBlog, Hero } from '@/lib/definitions';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
@@ -33,5 +33,30 @@ export async function getDashboardData(token: string) {
   } catch (error) {
     console.error("Error fetching dashboard data:", error);
     return { summary: null, daily: null, topBlogs: null };
+  }
+}
+
+export async function getHeroes(token: string): Promise<Hero[]> {
+  const headers = {
+    'Authorization': `Bearer ${token}`,
+    'Accept': 'application/json',
+  };
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/heroes`, {
+      headers,
+      cache: 'no-store', // Disable caching for this resource
+    });
+
+    if (!response.ok) {
+      console.error('Failed to fetch heroes:', response.status);
+      return [];
+    }
+
+    const heroes: Hero[] = await response.json();
+    return heroes;
+  } catch (error) {
+    console.error("Error fetching heroes:", error);
+    return [];
   }
 }
