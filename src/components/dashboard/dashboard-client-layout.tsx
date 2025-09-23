@@ -29,9 +29,8 @@ import {
   SidebarFooter,
   SidebarTrigger,
   SidebarInset,
-  SheetHeader,
-  SheetTitle,
 } from '@/components/ui/sidebar';
+import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons';
 import { logout } from '@/lib/actions';
 import type { SessionPayload } from '@/lib/definitions';
