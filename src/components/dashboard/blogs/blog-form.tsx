@@ -47,7 +47,7 @@ export function BlogForm({ blog }: { blog?: Blog | null }) {
         alert('File is too big! Max size is 1MB.');
         // reset file input
         if(fileInputRef.current) {
-          fileInputref.current.value = '';
+          fileInputRef.current.value = '';
         }
         return;
       }
@@ -157,10 +157,11 @@ export function BlogForm({ blog }: { blog?: Blog | null }) {
                     <CardTitle>Headline Image</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <Input id="headline_img" name="headline_img" type="file" accept="image/*" onChange={handleImageChange} ref={fileInputRef} />
+                    {/* The name here is important for the backend */}
+                    <Input id="headline_img_upload" name="headline_img" type="file" accept="image/*" onChange={handleImageChange} ref={fileInputRef} />
                     {imagePreview && (
                         <div className="mt-4 relative aspect-video w-full overflow-hidden rounded-md">
-                            <Image src={imagePreview.startsWith('data:') ? imagePreview : `${API_DOMAIN}${imagePreview}`} alt="Image Preview" fill className="object-cover" />
+                            <Image src={imagePreview.startsWith('data:') ? imagePreview : `${API_DOMAIN}/storage/${imagePreview}`} alt="Image Preview" fill className="object-cover" />
                         </div>
                     )}
                      {state?.errors?.headline_img && <p className="text-sm text-destructive">{state.errors.headline_img.join(', ')}</p>}

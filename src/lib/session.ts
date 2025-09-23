@@ -24,9 +24,12 @@ export async function getSession(): Promise<SessionPayload | null> {
 
   try {
     const session = JSON.parse(cookie);
+    // No need to manually check expiry, browser handles it.
     return session;
   } catch (error) {
     console.error("Failed to parse session cookie:", error);
+    // If parsing fails, the cookie is invalid, delete it.
+    await deleteSession();
     return null;
   }
 }

@@ -3,42 +3,35 @@ import type { NextRequest } from 'next/server';
 
 const protectedRoutes = ['/dashboard'];
 const authRoutes = ['/login', '/register'];
-const publicRoutes = ['/login', '/register']; // Explicitly public routes
 
 export function middleware(request: NextRequest) {
   const sessionToken = request.cookies.get('session')?.value;
   const { pathname } = request.nextUrl;
 
   const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route)) || pathname === '/';
+  const isAuthRoute = authRoutes.includes(pathname);
 
   // If the user is logged in
   if (sessionToken) {
     // If they try to access an auth route (login/register), redirect to dashboard
-    if (authRoutes.includes(pathname)) {
+    if (isAuthRoute) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
-    // If they are accessing the root, redirect to dashboard
+    // If they are accessing the root, also redirect to dashboard
     if (pathname === '/') {
         return NextResponse.redirect(new URL('/dashboard', request.url));
     }
-    // Otherwise, allow access
+    // Otherwise, allow access to the requested protected route
     return NextResponse.next();
   }
   
-  // If the user is not logged in
+  // If the user is NOT logged in
   if (!sessionToken) {
     // If they are trying to access a protected route, redirect to login
-    if (isProtectedRoute) {
-       // Special case for root path when not logged in, redirect to login
-      if (pathname === '/') {
-          return NextResponse.redirect(new URL('/login', request.url));
-      }
-      // For all other protected routes, redirect
-      if (!publicRoutes.includes(pathname)) {
-          return NextResponse.redirect(new URL('/login', request.url));
-      }
+    if (isProtectedRoute && !isAuthRoute) {
+      return NextResponse.redirect(new URL('/login', request.url));
     }
-    // Allow access to public routes
+    // Otherwise, allow access to public routes (which are the auth routes)
     return NextResponse.next();
   }
 

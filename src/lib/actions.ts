@@ -66,6 +66,7 @@ export async function register(prevState: any, formData: FormData) {
       return { message: result.message || 'Registration failed.' };
     }
 
+    // Create a new session upon successful registration
     await createSession(result.user, result.token);
   } catch (error) {
     return { message: 'An unexpected error occurred.' };
@@ -104,6 +105,7 @@ export async function login(prevState: any, formData: FormData) {
       return { message: result.message || 'Login failed.' };
     }
     
+    // Create a new session upon successful login
     await createSession(result.user, result.token);
 
   } catch (error) {
@@ -296,27 +298,31 @@ const blogSchema = z.object({
     status: z.enum(['draft', 'published']),
     headline_img: z
         .any()
-        .refine((file) => !file || file.size <= MAX_FILE_SIZE, `Max image size is 1MB.`)
+        .refine((file) => !file || typeof file === 'string' || file.size === 0 || file.size <= MAX_FILE_SIZE, `Max image size is 1MB.`)
         .refine(
-            (file) => !file || ACCEPTED_IMAGE_TYPES.includes(file.type),
+            (file) => !file || typeof file === 'string' || file.size === 0 || ACCEPTED_IMAGE_TYPES.includes(file.type),
             'Only .jpg, .jpeg, .png and .gif formats are supported.'
         )
         .optional(),
 });
 
 export async function saveBlog(id: number | null, prevState: any, formData: FormData) {
-    // Note: The API uses 'sometimes' so we can submit empty fields for update.
-    // For simplicity, the client-side form requires all fields.
-    // We can't use `safeParse` directly because of the file upload.
+    const data = Object.fromEntries(formData.entries());
 
-    const validatedFields = blogSchema.safeParse(Object.fromEntries(formData.entries()));
+    // If headline_img is not a file (i.e., not changed), remove it from validation.
+    if (data.headline_img && typeof data.headline_img !== 'object') {
+        delete (data as any).headline_img;
+    }
+    
+    const validatedFields = blogSchema.safeParse(data);
 
     if (!validatedFields.success) {
         return {
             errors: validatedFields.error.flatten().fieldErrors,
         };
     }
-
+    
+    // The API uses 'sometimes' so we can submit empty fields for update.
     const url = id ? `${API_BASE_URL}/api/v1/admin/blogs/${id}` : `${API_BASE_URL}/api/v1/admin/blogs`;
     // For updates, Laravel expects a POST request with a _method field.
     if (id) {
@@ -377,16 +383,23 @@ const projectSchema = z.object({
     location: z.string().nullable(),
     picture_upload: z
         .any()
-        .refine((file) => !file || file.size <= MAX_FILE_SIZE, `Max image size is 1MB.`)
+        .refine((file) => !file || typeof file === 'string' || file.size === 0 || file.size <= MAX_FILE_SIZE, `Max image size is 1MB.`)
         .refine(
-            (file) => !file || ACCEPTED_IMAGE_TYPES.includes(file.type),
+            (file) => !file || typeof file === 'string' || file.size === 0 || ACCEPTED_IMAGE_TYPES.includes(file.type),
             'Only .jpg, .jpeg, .png formats are supported.'
         )
         .optional(),
 });
 
 export async function saveProject(id: number | null, prevState: any, formData: FormData) {
-    const validatedFields = projectSchema.safeParse(Object.fromEntries(formData.entries()));
+    const data = Object.fromEntries(formData.entries());
+    
+    // If picture_upload is not a file (i.e., not changed), remove it from validation.
+    if (data.picture_upload && typeof data.picture_upload !== 'object') {
+       delete (data as any).picture_upload;
+    }
+
+    const validatedFields = projectSchema.safeParse(data);
 
     if (!validatedFields.success) {
         return {
