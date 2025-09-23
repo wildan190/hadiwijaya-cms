@@ -8,16 +8,22 @@ import { createSession, deleteSession, getSession } from '@/lib/session';
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
 // --- HELPERS ---
-async function getAuthHeaders() {
+async function getAuthHeaders(multipart: boolean = false) {
     const session = await getSession();
     if (!session?.token) {
         throw new Error("Not authenticated");
     }
-    return {
+    
+    const headers: HeadersInit = {
         'Authorization': `Bearer ${session.token}`,
-        'Content-Type': 'application/json',
         'Accept': 'application/json',
     };
+
+    if (!multipart) {
+        headers['Content-Type'] = 'application/json';
+    }
+
+    return headers;
 }
 
 // --- AUTH ACTIONS ---
@@ -275,4 +281,91 @@ export async function deleteFaq(id: number) {
   }
 
   revalidatePath('/dashboard/faqs');
+}
+
+// --- BLOG ACTIONS ---
+const MAX_FILE_SIZE = 1024 * 1024; // 1MB
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+
+const blogSchema = z.object({
+    title: z.string().min(1, 'Title is required'),
+    category: z.string().min(1, 'Category is required'),
+    content: z.string().min(1, 'Content is required'),
+    keywords: z.string().nullable(),
+    date: z.string().min(1, 'Date is required'),
+    status: z.enum(['draft', 'published']),
+    headline_img: z
+        .any()
+        .refine((file) => !file || file.size <= MAX_FILE_SIZE, `Max image size is 1MB.`)
+        .refine(
+            (file) => !file || ACCEPTED_IMAGE_TYPES.includes(file.type),
+            'Only .jpg, .jpeg, .png and .gif formats are supported.'
+        )
+        .optional(),
+});
+
+export async function saveBlog(id: number | null, prevState: any, formData: FormData) {
+    // Note: The API uses 'sometimes' so we can submit empty fields for update.
+    // For simplicity, the client-side form requires all fields.
+    // We can't use `safeParse` directly because of the file upload.
+
+    const validatedFields = blogSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+
+    const url = id ? `${API_BASE_URL}/api/v1/admin/blogs/${id}` : `${API_BASE_URL}/api/v1/admin/blogs`;
+    // For updates, Laravel expects a POST request with a _method field.
+    if (id) {
+        formData.append('_method', 'PUT');
+    }
+
+    try {
+        const headers = await getAuthHeaders(true); // multipart
+        const response = await fetch(url, {
+            method: 'POST', // Always POST for FormData with files
+            headers,
+            body: formData,
+        });
+
+        const result = await response.json();
+        
+        if (!response.ok) {
+            console.error('API Error:', result);
+            return { message: result.message || `Failed to ${id ? 'update' : 'create'} blog.` };
+        }
+
+    } catch (e) {
+        if (e instanceof Error) return { message: e.message };
+        return { message: 'An unexpected error occurred.' };
+    }
+
+    revalidatePath('/dashboard/blogs');
+    redirect('/dashboard/blogs');
+}
+
+
+export async function deleteBlog(id: number) {
+    try {
+        const headers = await getAuthHeaders();
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/blogs/${id}`, {
+            method: 'DELETE',
+            headers,
+        });
+
+        if (!response.ok) {
+            const result = await response.json();
+            throw new Error(result.message || 'Failed to delete blog.');
+        }
+    } catch (error) {
+        if (error instanceof Error) {
+            return { message: error.message };
+        }
+        return { message: 'An unexpected error occurred' };
+    }
+
+    revalidatePath('/dashboard/blogs');
 }

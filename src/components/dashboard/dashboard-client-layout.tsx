@@ -11,6 +11,7 @@ import {
   User,
   ChevronRight,
   HelpCircle,
+  Newspaper,
 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -61,11 +62,17 @@ export function DashboardClientLayout({
       href: '/dashboard/heroes',
       isActive: pathname.startsWith('/dashboard/heroes'),
     },
-     {
+    {
       title: 'FAQs',
       icon: HelpCircle,
       href: '/dashboard/faqs',
       isActive: pathname.startsWith('/dashboard/faqs'),
+    },
+    {
+      title: 'Blogs',
+      icon: Newspaper,
+      href: '/dashboard/blogs',
+      isActive: pathname.startsWith('/dashboard/blogs'),
     },
   ];
 
@@ -181,6 +188,8 @@ export function DashboardClientLayout({
                     ? 'Heroes'
                     : pathname.startsWith('/dashboard/faqs')
                     ? 'FAQs'
+                    : pathname.startsWith('/dashboard/blogs')
+                    ? 'Blogs'
                     : 'Dashboard'}
                 </h2>
                 <p className="text-sm text-gray-500">

@@ -43,3 +43,23 @@ export type Faq = {
   question: string;
   answer: string;
 };
+
+export type Blog = {
+  id: number;
+  title: string;
+  slug: string;
+  category: string;
+  headline_img: string | null;
+  content: string;
+  keywords: string | null;
+  date: string;
+  status: 'draft' | 'published';
+};
+
+export type PaginatedBlogs = {
+  data: Blog[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+};

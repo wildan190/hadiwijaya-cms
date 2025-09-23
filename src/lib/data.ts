@@ -1,4 +1,4 @@
-import { SummaryData, DailyVisitor, TopBlog, Hero, Faq } from '@/lib/definitions';
+import { SummaryData, DailyVisitor, TopBlog, Hero, Faq, PaginatedBlogs, Blog } from '@/lib/definitions';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
@@ -88,6 +88,36 @@ export async function getFaqById(token: string, id: number): Promise<Faq | null>
         return await response.json();
     } catch (error) {
         console.error(`Error fetching FAQ with id ${id}:`, error);
+        return null;
+    }
+}
+
+export async function getBlogs(token: string, page: number = 1): Promise<PaginatedBlogs | null> {
+    const headers = await getAuthHeaders(token);
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/blogs?page=${page}`, { headers, cache: 'no-store' });
+        if (!response.ok) {
+            console.error('Failed to fetch Blogs:', response.status);
+            return null;
+        }
+        return await response.json();
+    } catch (error) {
+        console.error("Error fetching Blogs:", error);
+        return null;
+    }
+}
+
+export async function getBlogById(token: string, id: number): Promise<Blog | null> {
+    const headers = await getAuthHeaders(token);
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/blogs/${id}`, { headers, cache: 'no-store' });
+        if (!response.ok) {
+            console.error(`Failed to fetch Blog with id ${id}:`, response.status);
+            return null;
+        }
+        return await response.json();
+    } catch (error) {
+        console.error(`Error fetching Blog with id ${id}:`, error);
         return null;
     }
 }
