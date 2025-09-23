@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'opposed-eddie-roll-next.trycloudflare.com',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
 };
