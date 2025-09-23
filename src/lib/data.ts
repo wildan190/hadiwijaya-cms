@@ -65,7 +65,7 @@ export async function getHeroes(token: string): Promise<Hero[]> {
 export async function getFaqs(token: string): Promise<Faq[]> {
   const headers = await getAuthHeaders(token);
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/admin/faq`, { headers, cache: 'no-store' });
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch FAQs:', response.status);
       return [];
@@ -80,7 +80,7 @@ export async function getFaqs(token: string): Promise<Faq[]> {
 export async function getFaqById(token: string, id: number): Promise<Faq | null> {
     const headers = await getAuthHeaders(token);
     try {
-        const response = await fetch(`${API_BASE_URL}/api/v1/admin/faq/${id}`, { headers, cache: 'no-store' });
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs/${id}`, { headers, cache: 'no-store' });
         if (!response.ok) {
             console.error(`Failed to fetch FAQ with id ${id}:`, response.status);
             return null;

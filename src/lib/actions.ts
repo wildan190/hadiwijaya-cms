@@ -230,7 +230,7 @@ export async function saveFaq(id: number | null, prevState: any, formData: FormD
     }
 
     const method = id ? 'PUT' : 'POST';
-    const url = id ? `${API_BASE_URL}/api/v1/admin/faq/${id}` : `${API_BASE_URL}/api/v1/admin/faq`;
+    const url = id ? `${API_BASE_URL}/api/v1/admin/faqs/${id}` : `${API_BASE_URL}/api/v1/admin/faqs`;
 
     try {
         const headers = await getAuthHeaders();
@@ -258,7 +258,7 @@ export async function saveFaq(id: number | null, prevState: any, formData: FormD
 export async function deleteFaq(id: number) {
   try {
       const headers = await getAuthHeaders();
-      const response = await fetch(`${API_BASE_URL}/api/v1/admin/faq/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs/${id}`, {
           method: 'DELETE',
           headers,
       });
