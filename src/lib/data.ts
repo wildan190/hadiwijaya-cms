@@ -1,3 +1,5 @@
+'use server';
+
 import { SummaryData, DailyVisitor, TopBlog, Hero, Faq, PaginatedBlogs, Blog, Project, PaginatedFaqs, PaginatedProjects } from '@/lib/definitions';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
