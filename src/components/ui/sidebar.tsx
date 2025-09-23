@@ -170,7 +170,7 @@ const Sidebar = React.forwardRef<
       data-state={state}
       data-side={side}
       className={cn(
-        "hidden md:flex h-full flex-col bg-sidebar text-sidebar-foreground border-r transition-[width] duration-300 ease-in-out",
+        "hidden md:flex h-full flex-col justify-between bg-sidebar text-sidebar-foreground border-r transition-[width] duration-300 ease-in-out",
         state === "collapsed" ? "w-[--sidebar-width-icon]" : "w-[--sidebar-width]",
         className
       )}
@@ -216,7 +216,7 @@ const SidebarHeader = React.forwardRef<
     <div
       ref={ref}
       className={cn(
-        "flex items-center p-2",
+        "flex items-center",
         state === "collapsed" && "justify-center",
         className
       )}
@@ -233,7 +233,7 @@ const SidebarFooter = React.forwardRef<
   return (
     <div
       ref={ref}
-      className={cn("flex flex-col gap-2 p-2 mt-auto", className)}
+      className={cn("flex flex-col gap-2", className)}
       {...props}
     />
   )
