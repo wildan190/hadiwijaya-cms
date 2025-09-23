@@ -44,7 +44,7 @@ export default async function FaqsPage({ searchParams }: { searchParams?: { page
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {faqsData && faqsData.data.length > 0 ? (
+                            {faqsData && faqsData.data && faqsData.data.length > 0 ? (
                                 faqsData.data.map((faq) => (
                                     <TableRow key={faq.id}>
                                         <TableCell className="font-medium">{faq.category}</TableCell>
