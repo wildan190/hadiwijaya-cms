@@ -47,7 +47,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: { 
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {projectsData && projectsData.data.length > 0 ? (
+                            {projectsData && projectsData.data && projectsData.data.length > 0 ? (
                                 projectsData.data.map((project) => (
                                     <TableRow key={project.id}>
                                         <TableCell>
@@ -60,6 +60,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: { 
                                                         className="object-cover"
                                                     />
                                                 </div>
+
                                             ) : (
                                                 <div className="h-16 w-16 rounded-md bg-secondary flex items-center justify-center text-muted-foreground text-xs">
                                                     No Image
