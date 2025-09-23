@@ -44,6 +44,14 @@ export type Faq = {
   answer: string;
 };
 
+export type PaginatedFaqs = {
+  data: Faq[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+};
+
 export type Blog = {
   id: number;
   title: string;
@@ -70,4 +78,12 @@ export type Project = {
   description: string | null;
   location: string | null;
   picture_upload: string | null;
+};
+
+export type PaginatedProjects = {
+  data: Project[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
 };

@@ -7,16 +7,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { ActionButtons } from "@/components/dashboard/faqs/action-buttons";
+import { CardFooter } from "@/components/ui/card";
 
 export const dynamic = 'force-dynamic';
 
-export default async function FaqsPage() {
+export default async function FaqsPage({ searchParams }: { searchParams?: { page?: string } }) {
     const session = await getSession();
     if (!session) {
         redirect('/login');
     }
 
-    const faqs = await getFaqs(session.token);
+    const currentPage = Number(searchParams?.page) || 1;
+    const faqsData = await getFaqs(session.token, currentPage);
 
     return (
         <div className="flex flex-col gap-6">
@@ -43,8 +45,8 @@ export default async function FaqsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {faqs.length > 0 ? (
-                                faqs.map((faq) => (
+                            {faqsData && faqsData.data.length > 0 ? (
+                                faqsData.data.map((faq) => (
                                     <TableRow key={faq.id}>
                                         <TableCell className="font-medium">{faq.category}</TableCell>
                                         <TableCell>{faq.question}</TableCell>
@@ -63,6 +65,23 @@ export default async function FaqsPage() {
                         </TableBody>
                     </Table>
                 </CardContent>
+                {faqsData && faqsData.last_page > 1 && (
+                    <CardFooter>
+                        <div className="flex w-full items-center justify-between pt-6">
+                            <div className="text-xs text-muted-foreground">
+                                Showing page {faqsData.current_page} of {faqsData.last_page}
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Button asChild variant="outline" disabled={faqsData.current_page === 1}>
+                                    <Link href={`/dashboard/faqs?page=${faqsData.current_page - 1}`}>Previous</Link>
+                                </Button>
+                                <Button asChild variant="outline" disabled={faqsData.current_page === faqsData.last_page}>
+                                    <Link href={`/dashboard/faqs?page=${faqsData.current_page + 1}`}>Next</Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </CardFooter>
+                )}
             </Card>
         </div>
     );

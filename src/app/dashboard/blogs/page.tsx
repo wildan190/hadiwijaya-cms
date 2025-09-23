@@ -2,7 +2,7 @@ import { getSession } from "@/lib/session";
 import { getBlogs } from "@/lib/data";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
@@ -35,54 +35,63 @@ export default async function BlogsPage({ searchParams }: { searchParams?: { pag
                     </Link>
                 </Button>
             </div>
-            {blogsData ? (
-                <Card>
-                    <CardContent className="pt-6">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Title</TableHead>
-                                    <TableHead>Category</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Date</TableHead>
-                                    <TableHead className="w-[100px] text-right">Actions</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {blogsData.data.length > 0 ? (
-                                    blogsData.data.map((blog) => (
-                                        <TableRow key={blog.id}>
-                                            <TableCell className="font-medium max-w-sm truncate">{blog.title}</TableCell>
-                                            <TableCell>{blog.category}</TableCell>
-                                            <TableCell>
-                                                <Badge variant={blog.status === 'published' ? 'default' : 'secondary'}>
-                                                    {blog.status}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell>{format(new Date(blog.date), 'PPP')}</TableCell>
-                                            <TableCell className="text-right">
-                                                <ActionButtons blogId={blog.id} />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                ) : (
-                                    <TableRow>
-                                        <TableCell colSpan={5} className="text-center">
-                                            No blogs found.
+            <Card>
+                <CardContent className="pt-6">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Title</TableHead>
+                                <TableHead>Category</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead>Date</TableHead>
+                                <TableHead className="w-[100px] text-right">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {blogsData && blogsData.data.length > 0 ? (
+                                blogsData.data.map((blog) => (
+                                    <TableRow key={blog.id}>
+                                        <TableCell className="font-medium max-w-sm truncate">{blog.title}</TableCell>
+                                        <TableCell>{blog.category}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={blog.status === 'published' ? 'default' : 'secondary'}>
+                                                {blog.status}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell>{format(new Date(blog.date), 'PPP')}</TableCell>
+                                        <TableCell className="text-right">
+                                            <ActionButtons blogId={blog.id} />
                                         </TableCell>
                                     </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
-            ) : (
-                 <Card>
-                    <CardContent className="pt-6">
-                        <p className="text-center text-muted-foreground">Failed to load blogs. Please try again later.</p>
-                    </CardContent>
-                </Card>
-            )}
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center">
+                                        No blogs found.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+                {blogsData && blogsData.last_page > 1 && (
+                    <CardFooter>
+                        <div className="flex w-full items-center justify-between pt-6">
+                            <div className="text-xs text-muted-foreground">
+                                Showing page {blogsData.current_page} of {blogsData.last_page}
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Button asChild variant="outline" disabled={blogsData.current_page === 1}>
+                                    <Link href={`/dashboard/blogs?page=${blogsData.current_page - 1}`}>Previous</Link>
+                                </Button>
+                                <Button asChild variant="outline" disabled={blogsData.current_page === blogsData.last_page}>
+                                    <Link href={`/dashboard/blogs?page=${blogsData.current_page + 1}`}>Next</Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </CardFooter>
+                )}
+            </Card>
         </div>
     );
 }
