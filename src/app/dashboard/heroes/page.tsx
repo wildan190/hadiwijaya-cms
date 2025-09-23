@@ -16,6 +16,9 @@ export default async function HeroesPage() {
   const heroToEdit = heroes[0] || null;
 
   return (
-    <HeroEditor hero={heroToEdit} />
+    <div className="flex flex-col gap-6">
+      <h2 className="font-headline text-2xl font-bold tracking-tight">Manage Hero Section</h2>
+      <HeroEditor hero={heroToEdit} />
+    </div>
   );
 }

@@ -48,7 +48,6 @@ export function HeroEditor({ hero }: { hero: Hero | null }) {
     <Card>
       <form action={formAction}>
          <CardHeader>
-           <CardTitle className="font-headline">Manage Hero Section</CardTitle>
            <CardDescription>Update the title and subtitle for the main hero section of your website.</CardDescription>
            {state?.errors?._form && (
               <Alert variant="destructive">
