@@ -8,7 +8,7 @@ import {
   LogOut,
   Image as ImageIcon
 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -28,7 +28,6 @@ import {
   SidebarMenuButton,
   SidebarFooter,
   SidebarTrigger,
-  SidebarInset,
 } from '@/components/ui/sidebar';
 import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons';
@@ -85,7 +84,8 @@ export function DashboardClientLayout({
             </form>
           </SidebarFooter>
         </Sidebar>
-        <SidebarInset>
+
+        <main className="flex flex-1 flex-col">
           <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6 md:justify-end">
             <SidebarTrigger className="md:hidden" />
             <DropdownMenu>
@@ -116,10 +116,10 @@ export function DashboardClientLayout({
               </DropdownMenuContent>
             </DropdownMenu>
           </header>
-          <main className="flex-1 p-4 sm:p-6">
+          <div className="flex-1 p-4 sm:p-6">
             <div className="mx-auto w-full max-w-7xl">{children}</div>
-          </main>
-        </SidebarInset>
+          </div>
+        </main>
       </div>
     </SidebarProvider>
   );
