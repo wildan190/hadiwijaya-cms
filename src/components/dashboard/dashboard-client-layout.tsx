@@ -30,10 +30,10 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons';
 import { logout } from '@/lib/actions';
 import type { SessionPayload } from '@/lib/definitions';
+import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 export function DashboardClientLayout({
   children,
@@ -50,9 +50,6 @@ export function DashboardClientLayout({
     <SidebarProvider>
       <div className="flex min-h-screen">
         <Sidebar>
-            <SheetHeader>
-                <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
-            </SheetHeader>
           <SidebarHeader>
             <div className="flex items-center gap-2">
               <Logo className="size-8 text-primary" />
