@@ -9,33 +9,57 @@ async function getAuthHeaders(token: string) {
     };
 }
 
-export async function getDashboardData(token: string) {
+export async function getDashboardData(token: string): Promise<{
+    summary: SummaryData | null;
+    daily: DailyVisitor[] | null;
+    topBlogs: TopBlog[] | null;
+}> {
   const headers = await getAuthHeaders(token);
 
   try {
-    const [summaryRes, dailyRes, topBlogsRes] = await Promise.all([
+    const results = await Promise.allSettled([
       fetch(`${API_BASE_URL}/api/v1/admin/visitors/summary`, { headers }),
       fetch(`${API_BASE_URL}/api/v1/admin/visitors/daily`, { headers }),
       fetch(`${API_BASE_URL}/api/v1/admin/visitors/top-blogs`, { headers }),
     ]);
 
-    if (!summaryRes.ok || !dailyRes.ok || !topBlogsRes.ok) {
-      // Log the error for debugging, but don't throw, so the UI can show a message
-      console.error('Failed to fetch dashboard data', { 
-        summary: summaryRes.status,
-        daily: dailyRes.status,
-        topBlogs: topBlogsRes.status
-      });
-      return { summary: null, daily: null, topBlogs: null };
+    const [summaryResult, dailyResult, topBlogsResult] = results;
+
+    let summary: SummaryData | null = null;
+    if (summaryResult.status === 'fulfilled' && summaryResult.value.ok) {
+        summary = await summaryResult.value.json();
+    } else if (summaryResult.status === 'fulfilled') {
+        console.error('Failed to fetch summary data:', summaryResult.value.status, await summaryResult.value.text());
+    } else {
+        console.error('Failed to fetch summary data (network error):', summaryResult.reason);
+    }
+    
+    let daily: DailyVisitor[] | null = null;
+    if (dailyResult.status === 'fulfilled' && dailyResult.value.ok) {
+        daily = await dailyResult.value.json();
+    } else if (dailyResult.status === 'fulfilled') {
+        console.error('Failed to fetch daily data:', dailyResult.value.status, await dailyResult.value.text());
+    } else {
+        console.error('Failed to fetch daily data (network error):', dailyResult.reason);
     }
 
-    const summary: SummaryData = await summaryRes.json();
-    const daily: DailyVisitor[] = await dailyRes.json();
-    const topBlogs: TopBlog[] = await topBlogsRes.json();
-    
+    let topBlogs: TopBlog[] | null = null;
+    if (topBlogsResult.status === 'fulfilled' && topBlogsResult.value.ok) {
+        topBlogs = await topBlogsResult.value.json();
+    } else if (topBlogsResult.status === 'fulfilled') {
+        console.error('Failed to fetch top blogs data:', topBlogsResult.value.status, await topBlogsResult.value.text());
+    } else {
+        console.error('Failed to fetch top blogs data (network error):', topBlogsResult.reason);
+    }
+
+    if (!summary && !daily && !topBlogs) {
+       console.error('Failed to fetch any dashboard data.');
+    }
+
     return { summary, daily, topBlogs };
+    
   } catch (error) {
-    console.error("Error fetching dashboard data:", error);
+    console.error("An unexpected error occurred while fetching dashboard data:", error);
     return { summary: null, daily: null, topBlogs: null };
   }
 }
