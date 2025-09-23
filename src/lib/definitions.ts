@@ -28,7 +28,6 @@ export type User = {
 export type SessionPayload = {
   user: User;
   token: string;
-  expiresAt: Date;
 };
 
 export type Hero = {
