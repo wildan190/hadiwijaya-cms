@@ -29,6 +29,8 @@ import {
   SidebarFooter,
   SidebarTrigger,
   SidebarInset,
+  SheetHeader,
+  SheetTitle,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/icons';
 import { logout } from '@/lib/actions';
@@ -49,6 +51,9 @@ export function DashboardClientLayout({
     <SidebarProvider>
       <div className="flex min-h-screen">
         <Sidebar>
+            <SheetHeader>
+                <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
+            </SheetHeader>
           <SidebarHeader>
             <div className="flex items-center gap-2">
               <Logo className="size-8 text-primary" />
@@ -115,7 +120,9 @@ export function DashboardClientLayout({
               </DropdownMenuContent>
             </DropdownMenu>
           </header>
-          <main className="flex-1 p-4 sm:p-6">{children}</main>
+          <main className="flex-1 p-4 sm:p-6">
+            <div className="mx-auto w-full max-w-7xl">{children}</div>
+          </main>
         </SidebarInset>
       </div>
     </SidebarProvider>
