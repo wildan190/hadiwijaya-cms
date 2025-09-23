@@ -124,7 +124,6 @@ const SidebarProvider = React.forwardRef<
         <TooltipProvider delayDuration={0}>
           <div
             ref={ref}
-            data-sidebar="wrapper"
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH,
@@ -170,7 +169,7 @@ const Sidebar = React.forwardRef<
       data-state={state}
       data-side={side}
       className={cn(
-        "hidden md:flex h-full flex-col justify-between bg-sidebar text-sidebar-foreground border-r transition-[width] duration-300 ease-in-out",
+        "hidden md:flex h-full flex-col bg-sidebar text-sidebar-foreground border-r transition-[width] duration-300 ease-in-out",
         state === "collapsed" ? "w-[--sidebar-width-icon]" : "w-[--sidebar-width]",
         className
       )}
