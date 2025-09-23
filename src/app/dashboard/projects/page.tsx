@@ -2,7 +2,7 @@ import { getSession } from "@/lib/session";
 import { getProjects } from "@/lib/data";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
@@ -12,14 +12,13 @@ import Image from 'next/image';
 export const dynamic = 'force-dynamic';
 const API_DOMAIN = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
-export default async function ProjectsPage({ searchParams }: { searchParams?: { page?: string } }) {
+export default async function ProjectsPage() {
     const session = await getSession();
     if (!session) {
         redirect('/login');
     }
     
-    const currentPage = Number(searchParams?.page) || 1;
-    const projectsData = await getProjects(session.token, currentPage);
+    const projects = await getProjects(session.token);
 
     return (
         <div className="flex flex-col gap-6">
@@ -47,8 +46,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: { 
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {projectsData && projectsData.data && projectsData.data.length > 0 ? (
-                                projectsData.data.map((project) => (
+                            {projects && projects.length > 0 ? (
+                                projects.map((project) => (
                                     <TableRow key={project.id}>
                                         <TableCell>
                                             {project.picture_upload ? (
@@ -84,23 +83,6 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: { 
                         </TableBody>
                     </Table>
                 </CardContent>
-                {projectsData && projectsData.last_page > 1 && (
-                     <CardFooter>
-                        <div className="flex w-full items-center justify-between pt-6">
-                            <div className="text-xs text-muted-foreground">
-                                Showing page {projectsData.current_page} of {projectsData.last_page}
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Button asChild variant="outline" disabled={projectsData.current_page === 1}>
-                                    <Link href={`/dashboard/projects?page=${projectsData.current_page - 1}`}>Previous</Link>
-                                </Button>
-                                <Button asChild variant="outline" disabled={projectsData.current_page === projectsData.last_page}>
-                                    <Link href={`/dashboard/projects?page=${projectsData.current_page + 1}`}>Next</Link>
-                                </Button>
-                            </div>
-                        </div>
-                    </CardFooter>
-                )}
             </Card>
         </div>
     );

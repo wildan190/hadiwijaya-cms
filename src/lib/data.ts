@@ -60,18 +60,18 @@ export async function getHeroes(token: string): Promise<Hero[]> {
   }
 }
 
-export async function getFaqs(token: string, page: number = 1): Promise<PaginatedFaqs | null> {
+export async function getFaqs(token: string): Promise<Faq[]> {
   try {
     const headers = await getAuthHeaders(token);
-    const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs?page=${page}`, { headers, cache: 'no-store' });
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch FAQs:', response.status, await response.text());
-      return null;
+      return [];
     }
     return await response.json();
   } catch (error) {
     console.error("Error fetching FAQs:", error);
-    return null;
+    return [];
   }
 }
 
@@ -120,18 +120,18 @@ export async function getBlogById(token: string, id: number): Promise<Blog | nul
     }
 }
 
-export async function getProjects(token: string, page: number = 1): Promise<PaginatedProjects | null> {
+export async function getProjects(token: string): Promise<Project[]> {
   try {
     const headers = await getAuthHeaders(token);
-    const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects?page=${page}`, { headers, cache: 'no-store' });
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch Projects:', response.status, await response.text());
-      return null;
+      return [];
     }
     return await response.json();
   } catch (error) {
     console.error("Error fetching Projects:", error);
-    return null;
+    return [];
   }
 }
 

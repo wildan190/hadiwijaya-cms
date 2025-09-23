@@ -2,7 +2,7 @@ import { getSession } from "@/lib/session";
 import { getFaqs } from "@/lib/data";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
@@ -10,14 +10,13 @@ import { ActionButtons } from "@/components/dashboard/faqs/action-buttons";
 
 export const dynamic = 'force-dynamic';
 
-export default async function FaqsPage({ searchParams }: { searchParams?: { page?: string } }) {
+export default async function FaqsPage() {
     const session = await getSession();
     if (!session) {
         redirect('/login');
     }
 
-    const currentPage = Number(searchParams?.page) || 1;
-    const faqsData = await getFaqs(session.token, currentPage);
+    const faqs = await getFaqs(session.token);
 
     return (
         <div className="flex flex-col gap-6">
@@ -44,8 +43,8 @@ export default async function FaqsPage({ searchParams }: { searchParams?: { page
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {faqsData && faqsData.data && faqsData.data.length > 0 ? (
-                                faqsData.data.map((faq) => (
+                            {faqs && faqs.length > 0 ? (
+                                faqs.map((faq) => (
                                     <TableRow key={faq.id}>
                                         <TableCell className="font-medium">{faq.category}</TableCell>
                                         <TableCell>{faq.question}</TableCell>
@@ -64,23 +63,6 @@ export default async function FaqsPage({ searchParams }: { searchParams?: { page
                         </TableBody>
                     </Table>
                 </CardContent>
-                {faqsData && faqsData.last_page > 1 && (
-                    <CardFooter>
-                        <div className="flex w-full items-center justify-between pt-6">
-                            <div className="text-xs text-muted-foreground">
-                                Showing page {faqsData.current_page} of {faqsData.last_page}
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Button asChild variant="outline" disabled={faqsData.current_page === 1}>
-                                    <Link href={`/dashboard/faqs?page=${faqsData.current_page - 1}`}>Previous</Link>
-                                </Button>
-                                <Button asChild variant="outline" disabled={faqsData.current_page === faqsData.last_page}>
-                                    <Link href={`/dashboard/faqs?page=${faqsData.current_page + 1}`}>Next</Link>
-                                </Button>
-                            </div>
-                        </div>
-                    </CardFooter>
-                )}
             </Card>
         </div>
     );
