@@ -9,15 +9,13 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { DailyVisitor } from '@/lib/definitions';
-import { GenerateReportTitleOutput } from '@/ai/flows/intelligent-report-title';
 import { format } from 'date-fns';
 
 type VisitorsChartProps = {
   data: DailyVisitor[];
-  aiData: GenerateReportTitleOutput;
 };
 
-export default function VisitorsChart({ data, aiData }: VisitorsChartProps) {
+export default function VisitorsChart({ data }: VisitorsChartProps) {
   const chartData = data.map(item => ({
     date: format(new Date(item.date), 'MMM d'),
     total: item.total,
@@ -26,8 +24,8 @@ export default function VisitorsChart({ data, aiData }: VisitorsChartProps) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="font-headline">{aiData.title}</CardTitle>
-        <CardDescription>{aiData.trendHighlight}</CardDescription>
+        <CardTitle className="font-headline">Daily Visitor Statistics</CardTitle>
+        <CardDescription>Visitor counts for the last 7 days.</CardDescription>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>

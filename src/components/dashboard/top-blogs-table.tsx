@@ -14,19 +14,17 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { TopBlog } from '@/lib/definitions';
-import { GenerateReportTitleOutput } from '@/ai/flows/intelligent-report-title';
 
 type TopBlogsTableProps = {
   data: TopBlog[];
-  aiData: GenerateReportTitleOutput;
 };
 
-export default function TopBlogsTable({ data, aiData }: TopBlogsTableProps) {
+export default function TopBlogsTable({ data }: TopBlogsTableProps) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="font-headline">{aiData.title}</CardTitle>
-        <CardDescription>{aiData.layoutSuggestion}</CardDescription>
+        <CardTitle className="font-headline">Top Performing Blogs</CardTitle>
+        <CardDescription>A list of the top 5 most viewed blogs.</CardDescription>
       </CardHeader>
       <CardContent>
         <Table>
