@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 function SubmitButton({ isEditing }: { isEditing: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
+    <Button type="submit" disabled={pending}>
       {pending ? (isEditing ? 'Updating...' : 'Creating...') : (isEditing ? 'Update Hero' : 'Create Hero')}
     </Button>
   );
@@ -23,10 +23,12 @@ function SubmitButton({ isEditing }: { isEditing: boolean }) {
 
 type HeroFormProps = {
     hero?: Hero;
-    onClose: () => void;
+    onClose?: () => void;
+    className?: string;
+    showSubmitButton?: boolean;
 };
 
-export function HeroForm({ hero, onClose }: HeroFormProps) {
+export function HeroForm({ hero, onClose, className, showSubmitButton = true }: HeroFormProps) {
   const { toast } = useToast();
   const isEditing = !!hero;
   
@@ -48,13 +50,15 @@ export function HeroForm({ hero, onClose }: HeroFormProps) {
           title: "Success",
           description: state.message,
         });
-        onClose();
+        if (onClose) {
+          onClose();
+        }
       }
     }
   }, [state, toast, onClose]);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className={cn("space-y-4", className)}>
       {state?.errors?._form && (
          <Alert variant="destructive">
            <AlertCircle className="h-4 w-4" />
@@ -62,31 +66,37 @@ export function HeroForm({ hero, onClose }: HeroFormProps) {
            <AlertDescription>{state.errors._form.join(', ')}</AlertDescription>
          </Alert>
       )}
-      <div className="space-y-2">
-        <Label htmlFor="title">Title</Label>
-        <Input
-          id="title"
-          name="title"
-          defaultValue={hero?.title}
-          required
-        />
-        {state?.errors?.title && (
-          <p className="text-sm text-destructive">{state.errors.title.join(', ')}</p>
-        )}
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+            <Label htmlFor={`title-${hero?.id || 'new'}`}>Title</Label>
+            <Input
+            id={`title-${hero?.id || 'new'}`}
+            name="title"
+            defaultValue={hero?.title}
+            required
+            />
+            {state?.errors?.title && (
+            <p className="text-sm text-destructive">{state.errors.title.join(', ')}</p>
+            )}
+        </div>
+        <div className="space-y-2">
+            <Label htmlFor={`subtitle-${hero?.id || 'new'}`}>Subtitle</Label>
+            <Input
+                id={`subtitle-${hero?.id || 'new'}`}
+                name="subtitle"
+                defaultValue={hero?.subtitle || ''}
+                placeholder="Enter a subtitle (optional)"
+            />
+            {state?.errors?.subtitle && (
+            <p className="text-sm text-destructive">{state.errors.subtitle.join(', ')}</p>
+            )}
+        </div>
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="subtitle">Subtitle</Label>
-        <Textarea
-            id="subtitle"
-            name="subtitle"
-            defaultValue={hero?.subtitle || ''}
-            placeholder="Enter a subtitle (optional)"
-        />
-        {state?.errors?.subtitle && (
-          <p className="text-sm text-destructive">{state.errors.subtitle.join(', ')}</p>
-        )}
-      </div>
-      <SubmitButton isEditing={isEditing} />
+      {showSubmitButton && (
+        <div className="flex justify-end">
+            <SubmitButton isEditing={isEditing} />
+        </div>
+      )}
     </form>
   );
 }

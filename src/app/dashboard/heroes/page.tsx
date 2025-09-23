@@ -1,11 +1,12 @@
 import { getSession } from "@/lib/session";
 import { getHeroes } from "@/lib/data";
 import { redirect } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import HeroesTable from "@/components/dashboard/heroes/heroes-table";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AddHeroButton } from "@/components/dashboard/heroes/add-hero-button";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { HeroEditor } from "@/components/dashboard/heroes/hero-editor";
+import { Hero } from "@/lib/definitions";
 
 export const dynamic = 'force-dynamic';
 
@@ -21,12 +22,25 @@ export default async function HeroesPage() {
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="font-headline">Manage Heroes</CardTitle>
+            <div>
+                <CardTitle className="font-headline">Manage Heroes</CardTitle>
+                <CardDescription>Add, edit, or delete your hero sections.</CardDescription>
+            </div>
           <AddHeroButton />
         </CardHeader>
         <CardContent>
             <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-                <HeroesTable data={heroes} />
+                <div className="space-y-6">
+                    {heroes.length > 0 ? (
+                        heroes.map((hero: Hero) => (
+                            <HeroEditor key={hero.id} hero={hero} />
+                        ))
+                    ) : (
+                        <div className="flex items-center justify-center h-48 rounded-md border border-dashed">
+                            <p className="text-muted-foreground">No heroes found. Click "Add Hero" to create one.</p>
+                        </div>
+                    )}
+                </div>
             </Suspense>
         </CardContent>
       </Card>
