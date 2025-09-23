@@ -8,14 +8,9 @@ import { createSession, deleteSession, getSession } from '@/lib/session';
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
 // --- HELPERS ---
-async function getAuthHeaders(multipart: boolean = false) {
-    const session = await getSession();
-    if (!session?.token) {
-        throw new Error("Not authenticated");
-    }
-    
+async function getAuthHeaders(token: string, multipart: boolean = false) {
     const headers: HeadersInit = {
-        'Authorization': `Bearer ${session.token}`,
+        'Authorization': `Bearer ${token}`,
         'Accept': 'application/json',
     };
 
@@ -66,7 +61,6 @@ export async function register(prevState: any, formData: FormData) {
       return { message: result.message || 'Registration failed.' };
     }
 
-    // Create a new session upon successful registration
     await createSession({ user: result.user, token: result.token });
   } catch (error) {
     return { message: 'An unexpected error occurred.' };
@@ -105,7 +99,6 @@ export async function login(prevState: any, formData: FormData) {
       return { message: result.message || 'Login failed.' };
     }
     
-    // Create a new session upon successful login
     await createSession({ user: result.user, token: result.token });
 
   } catch (error) {
@@ -121,13 +114,9 @@ export async function logout() {
     try {
       await fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.token}`,
-          'Accept': 'application/json',
-        },
+        headers: await getAuthHeaders(session.token),
       });
     } catch (error) {
-      // Log error but still proceed with client-side logout
       console.error('API logout failed:', error);
     }
   }
@@ -156,6 +145,11 @@ export async function saveHero(
   prevState: HeroFormState,
   formData: FormData
 ): Promise<HeroFormState> {
+  const session = await getSession();
+  if (!session) {
+      return { message: "Not authenticated. Please log in." };
+  }
+
   try {
     const validatedFields = heroSchema.safeParse({
       title: formData.get('title'),
@@ -174,7 +168,7 @@ export async function saveHero(
       ? `${API_BASE_URL}/api/v1/admin/heroes/${id}`
       : `${API_BASE_URL}/api/v1/admin/heroes`;
 
-    const headers = await getAuthHeaders();
+    const headers = await getAuthHeaders(session.token);
     const response = await fetch(url, {
       method,
       headers,
@@ -188,8 +182,6 @@ export async function saveHero(
     }
 
     if (result.token) {
-      const session = await getSession();
-      if (!session) throw new Error("Session not found after hero save");
       await createSession({ user: session.user, token: result.token });
     }
 
@@ -205,14 +197,16 @@ export async function saveHero(
 }
 
 export async function deleteHero(id: number) {
+    const session = await getSession();
+    if (!session) {
+      return { message: "Not authenticated. Please log in." };
+    }
+    
     try {
-        const headers = await getAuthHeaders();
+        const headers = await getAuthHeaders(session.token);
         const response = await fetch(`${API_BASE_URL}/api/v1/admin/heroes/${id}`, {
             method: 'DELETE',
-            headers: {
-                ...headers,
-                'Content-Type': 'application/json'
-            },
+            headers,
         });
 
         if (!response.ok) {
@@ -222,8 +216,6 @@ export async function deleteHero(id: number) {
 
         const result = await response.json();
         if (result.token) {
-          const session = await getSession();
-          if (!session) throw new Error("Session not found after hero delete");
           await createSession({ user: session.user, token: result.token });
         }
     } catch (error) {
@@ -244,6 +236,11 @@ const faqSchema = z.object({
 });
 
 export async function saveFaq(id: number | null, prevState: any, formData: FormData) {
+    const session = await getSession();
+    if (!session) {
+        return { message: "Not authenticated. Please log in." };
+    }
+    
     try {
       const validatedFields = faqSchema.safeParse(Object.fromEntries(formData.entries()));
 
@@ -257,7 +254,7 @@ export async function saveFaq(id: number | null, prevState: any, formData: FormD
       const method = id ? 'PUT' : 'POST';
       const url = id ? `${API_BASE_URL}/api/v1/admin/faqs/${id}` : `${API_BASE_URL}/api/v1/admin/faqs`;
 
-      const headers = await getAuthHeaders();
+      const headers = await getAuthHeaders(session.token);
       const response = await fetch(url, {
           method,
           headers,
@@ -271,8 +268,6 @@ export async function saveFaq(id: number | null, prevState: any, formData: FormD
       }
 
       if (result.token) {
-        const session = await getSession();
-        if (!session) throw new Error("Session not found after FAQ save");
         await createSession({ user: session.user, token: result.token });
       }
     } catch (e) {
@@ -286,8 +281,13 @@ export async function saveFaq(id: number | null, prevState: any, formData: FormD
 
 
 export async function deleteFaq(id: number) {
+  const session = await getSession();
+  if (!session) {
+      return { message: "Not authenticated. Please log in." };
+  }
+
   try {
-      const headers = await getAuthHeaders();
+      const headers = await getAuthHeaders(session.token);
       const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs/${id}`, {
           method: 'DELETE',
           headers,
@@ -300,8 +300,6 @@ export async function deleteFaq(id: number) {
       
       const result = await response.json();
       if (result.token) {
-        const session = await getSession();
-        if (!session) throw new Error("Session not found after FAQ delete");
         await createSession({ user: session.user, token: result.token });
       }
 
@@ -337,10 +335,14 @@ const blogSchema = z.object({
 });
 
 export async function saveBlog(id: number | null, prevState: any, formData: FormData) {
+    const session = await getSession();
+    if (!session) {
+        return { message: "Not authenticated. Please log in." };
+    }
+
     try {
       const data = Object.fromEntries(formData.entries());
 
-      // If headline_img is not a file (i.e., not changed), remove it from validation.
       if (data.headline_img && typeof data.headline_img !== 'object') {
           delete (data as any).headline_img;
       }
@@ -353,16 +355,14 @@ export async function saveBlog(id: number | null, prevState: any, formData: Form
           };
       }
       
-      // The API uses 'sometimes' so we can submit empty fields for update.
       const url = id ? `${API_BASE_URL}/api/v1/admin/blogs/${id}` : `${API_BASE_URL}/api/v1/admin/blogs`;
-      // For updates, Laravel expects a POST request with a _method field.
       if (id) {
           formData.append('_method', 'PUT');
       }
 
-      const headers = await getAuthHeaders(true); // multipart
+      const headers = await getAuthHeaders(session.token, true); // multipart
       const response = await fetch(url, {
-          method: 'POST', // Always POST for FormData with files
+          method: 'POST', 
           headers,
           body: formData,
       });
@@ -375,8 +375,6 @@ export async function saveBlog(id: number | null, prevState: any, formData: Form
       }
       
       if (result.token) {
-          const session = await getSession();
-          if (!session) throw new Error("Session not found after blog save");
           await createSession({ user: session.user, token: result.token });
       }
     } catch (e) {
@@ -391,8 +389,13 @@ export async function saveBlog(id: number | null, prevState: any, formData: Form
 
 
 export async function deleteBlog(id: number) {
+    const session = await getSession();
+    if (!session) {
+        return { message: "Not authenticated. Please log in." };
+    }
+
     try {
-        const headers = await getAuthHeaders();
+        const headers = await getAuthHeaders(session.token);
         const response = await fetch(`${API_BASE_URL}/api/v1/admin/blogs/${id}`, {
             method: 'DELETE',
             headers,
@@ -405,8 +408,6 @@ export async function deleteBlog(id: number) {
 
         const result = await response.json();
         if (result.token) {
-            const session = await getSession();
-            if (!session) throw new Error("Session not found after blog delete");
             await createSession({ user: session.user, token: result.token });
         }
     } catch (error) {
@@ -435,10 +436,14 @@ const projectSchema = z.object({
 });
 
 export async function saveProject(id: number | null, prevState: any, formData: FormData) {
+    const session = await getSession();
+    if (!session) {
+        return { message: "Not authenticated. Please log in." };
+    }
+
     try {
       const data = Object.fromEntries(formData.entries());
       
-      // If picture_upload is not a file (i.e., not changed), remove it from validation.
       if (data.picture_upload && typeof data.picture_upload !== 'object') {
         delete (data as any).picture_upload;
       }
@@ -456,7 +461,7 @@ export async function saveProject(id: number | null, prevState: any, formData: F
           formData.append('_method', 'PUT');
       }
 
-      const headers = await getAuthHeaders(true); // multipart
+      const headers = await getAuthHeaders(session.token, true); // multipart
       const response = await fetch(url, {
           method: 'POST',
           headers,
@@ -471,8 +476,6 @@ export async function saveProject(id: number | null, prevState: any, formData: F
       }
       
       if (result.token) {
-          const session = await getSession();
-          if (!session) throw new Error("Session not found after project save");
           await createSession({ user: session.user, token: result.token });
       }
     } catch (e) {
@@ -485,8 +488,13 @@ export async function saveProject(id: number | null, prevState: any, formData: F
 }
 
 export async function deleteProject(id: number) {
+    const session = await getSession();
+    if (!session) {
+        return { message: "Not authenticated. Please log in." };
+    }
+    
     try {
-        const headers = await getAuthHeaders();
+        const headers = await getAuthHeaders(session.token);
         const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects/${id}`, {
             method: 'DELETE',
             headers,
@@ -499,8 +507,6 @@ export async function deleteProject(id: number) {
 
         const result = await response.json();
         if (result.token) {
-            const session = await getSession();
-            if (!session) throw new Error("Session not found after project delete");
             await createSession({ user: session.user, token: result.token });
         }
     } catch (error) {

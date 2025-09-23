@@ -13,16 +13,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
-type FormState = {
-    message?: string;
-    errors?: {
-        category?: string[];
-        question?: string[];
-        answer?: string[];
-        _form?: string[];
-    };
-};
-
 function SubmitButton({ isEditing }: { isEditing: boolean }) {
   const { pending } = useFormStatus();
   return (
@@ -42,8 +32,8 @@ export function FaqForm({ faq }: { faq?: Faq | null }) {
         <Card>
             <CardHeader>
                 <CardTitle>{isEditing ? 'Edit FAQ' : 'Create New FAQ'}</CardTitle>
-                <CardDescription>Fill in the details below.</CardDescription>
-                {state?.message && !state.errors && (
+                <CardDescription>Fill in the details below. Fields marked with * are required.</CardDescription>
+                {state?.message && (
                     <Alert variant="destructive">
                         <AlertCircle className="h-4 w-4" />
                         <AlertTitle>Action Failed</AlertTitle>
@@ -53,17 +43,17 @@ export function FaqForm({ faq }: { faq?: Faq | null }) {
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="space-y-2">
-                    <Label htmlFor="category">Category</Label>
+                    <Label htmlFor="category">Category *</Label>
                     <Input id="category" name="category" defaultValue={faq?.category} required />
                     {state?.errors?.category && <p className="text-sm text-destructive">{state.errors.category.join(', ')}</p>}
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="question">Question</Label>
+                    <Label htmlFor="question">Question *</Label>
                     <Input id="question" name="question" defaultValue={faq?.question} required />
                     {state?.errors?.question && <p className="text-sm text-destructive">{state.errors.question.join(', ')}</p>}
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="answer">Answer</Label>
+                    <Label htmlFor="answer">Answer *</Label>
                     <Textarea id="answer" name="answer" defaultValue={faq?.answer} required rows={5} />
                     {state?.errors?.answer && <p className="text-sm text-destructive">{state.errors.answer.join(', ')}</p>}
                 </div>

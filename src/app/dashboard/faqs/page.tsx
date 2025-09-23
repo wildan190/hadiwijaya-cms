@@ -2,12 +2,11 @@ import { getSession } from "@/lib/session";
 import { getFaqs } from "@/lib/data";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { ActionButtons } from "@/components/dashboard/faqs/action-buttons";
-import { CardFooter } from "@/components/ui/card";
 
 export const dynamic = 'force-dynamic';
 

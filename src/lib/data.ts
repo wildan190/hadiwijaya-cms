@@ -19,44 +19,19 @@ export async function getDashboardData(token: string): Promise<{
   const headers = await getAuthHeaders(token);
 
   try {
-    const results = await Promise.allSettled([
-      fetch(`${API_BASE_URL}/api/v1/admin/visitors/summary`, { headers }),
-      fetch(`${API_BASE_URL}/api/v1/admin/visitors/daily`, { headers }),
-      fetch(`${API_BASE_URL}/api/v1/admin/visitors/top-blogs`, { headers }),
+    const [summaryRes, dailyRes, topBlogsRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/v1/admin/visitors/summary`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE_URL}/api/v1/admin/visitors/daily`, { headers, cache: 'no-store' }),
+        fetch(`${API_BASE_URL}/api/v1/admin/visitors/top-blogs`, { headers, cache: 'no-store' }),
     ]);
 
-    const [summaryResult, dailyResult, topBlogsResult] = results;
-
-    let summary: SummaryData | null = null;
-    if (summaryResult.status === 'fulfilled' && summaryResult.value.ok) {
-        summary = await summaryResult.value.json();
-    } else if (summaryResult.status === 'fulfilled') {
-        console.error('Failed to fetch summary data:', summaryResult.value.status, await summaryResult.value.text());
-    } else {
-        console.error('Failed to fetch summary data (network error):', summaryResult.reason);
-    }
+    const summary = summaryRes.ok ? await summaryRes.json() : null;
+    const daily = dailyRes.ok ? await dailyRes.json() : null;
+    const topBlogs = topBlogsRes.ok ? await topBlogsRes.json() : null;
     
-    let daily: DailyVisitor[] | null = null;
-    if (dailyResult.status === 'fulfilled' && dailyResult.value.ok) {
-        daily = await dailyResult.value.json();
-    } else if (dailyResult.status === 'fulfilled') {
-        console.error('Failed to fetch daily data:', dailyResult.value.status, await dailyResult.value.text());
-    } else {
-        console.error('Failed to fetch daily data (network error):', dailyResult.reason);
-    }
-
-    let topBlogs: TopBlog[] | null = null;
-    if (topBlogsResult.status === 'fulfilled' && topBlogsResult.value.ok) {
-        topBlogs = await topBlogsResult.value.json();
-    } else if (topBlogsResult.status === 'fulfilled') {
-        console.error('Failed to fetch top blogs data:', topBlogsResult.value.status, await topBlogsResult.value.text());
-    } else {
-        console.error('Failed to fetch top blogs data (network error):', topBlogsResult.reason);
-    }
-
-    if (!summary && !daily && !topBlogs) {
-       console.error('Failed to fetch any dashboard data.');
-    }
+    if (!summaryRes.ok) console.error('Failed to fetch summary data:', await summaryRes.text());
+    if (!dailyRes.ok) console.error('Failed to fetch daily data:', await dailyRes.text());
+    if (!topBlogsRes.ok) console.error('Failed to fetch top blogs data:', await topBlogsRes.text());
 
     return { summary, daily, topBlogs };
     
@@ -67,21 +42,18 @@ export async function getDashboardData(token: string): Promise<{
 }
 
 export async function getHeroes(token: string): Promise<Hero[]> {
-  const headers = await getAuthHeaders(token);
-
   try {
+    const headers = await getAuthHeaders(token);
     const response = await fetch(`${API_BASE_URL}/api/v1/admin/heroes`, {
       headers,
-      cache: 'no-store', // Disable caching for this resource
+      cache: 'no-store',
     });
 
     if (!response.ok) {
-      console.error('Failed to fetch heroes:', response.status);
+      console.error('Failed to fetch heroes:', response.status, await response.text());
       return [];
     }
-
-    const heroes: Hero[] = await response.json();
-    return heroes;
+    return await response.json();
   } catch (error) {
     console.error("Error fetching heroes:", error);
     return [];
@@ -89,8 +61,8 @@ export async function getHeroes(token: string): Promise<Hero[]> {
 }
 
 export async function getFaqs(token: string, page: number = 1): Promise<PaginatedFaqs | null> {
-  const headers = await getAuthHeaders(token);
   try {
+    const headers = await getAuthHeaders(token);
     const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs?page=${page}`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch FAQs:', response.status, await response.text());
@@ -104,11 +76,11 @@ export async function getFaqs(token: string, page: number = 1): Promise<Paginate
 }
 
 export async function getFaqById(token: string, id: number): Promise<Faq | null> {
-    const headers = await getAuthHeaders(token);
     try {
+        const headers = await getAuthHeaders(token);
         const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs/${id}`, { headers, cache: 'no-store' });
         if (!response.ok) {
-            console.error(`Failed to fetch FAQ with id ${id}:`, response.status);
+            console.error(`Failed to fetch FAQ with id ${id}:`, response.status, await response.text());
             return null;
         }
         return await response.json();
@@ -119,11 +91,11 @@ export async function getFaqById(token: string, id: number): Promise<Faq | null>
 }
 
 export async function getBlogs(token: string, page: number = 1): Promise<PaginatedBlogs | null> {
-    const headers = await getAuthHeaders(token);
     try {
+        const headers = await getAuthHeaders(token);
         const response = await fetch(`${API_BASE_URL}/api/v1/admin/blogs?page=${page}`, { headers, cache: 'no-store' });
         if (!response.ok) {
-            console.error('Failed to fetch Blogs:', response.status);
+            console.error('Failed to fetch Blogs:', response.status, await response.text());
             return null;
         }
         return await response.json();
@@ -134,11 +106,11 @@ export async function getBlogs(token: string, page: number = 1): Promise<Paginat
 }
 
 export async function getBlogById(token: string, id: number): Promise<Blog | null> {
-    const headers = await getAuthHeaders(token);
     try {
+        const headers = await getAuthHeaders(token);
         const response = await fetch(`${API_BASE_URL}/api/v1/admin/blogs/${id}`, { headers, cache: 'no-store' });
         if (!response.ok) {
-            console.error(`Failed to fetch Blog with id ${id}:`, response.status);
+            console.error(`Failed to fetch Blog with id ${id}:`, response.status, await response.text());
             return null;
         }
         return await response.json();
@@ -149,8 +121,8 @@ export async function getBlogById(token: string, id: number): Promise<Blog | nul
 }
 
 export async function getProjects(token: string, page: number = 1): Promise<PaginatedProjects | null> {
-  const headers = await getAuthHeaders(token);
   try {
+    const headers = await getAuthHeaders(token);
     const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects?page=${page}`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch Projects:', response.status, await response.text());
@@ -164,11 +136,11 @@ export async function getProjects(token: string, page: number = 1): Promise<Pagi
 }
 
 export async function getProjectById(token: string, id: number): Promise<Project | null> {
-    const headers = await getAuthHeaders(token);
     try {
+        const headers = await getAuthHeaders(token);
         const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects/${id}`, { headers, cache: 'no-store' });
         if (!response.ok) {
-            console.error(`Failed to fetch Project with id ${id}:`, response.status);
+            console.error(`Failed to fetch Project with id ${id}:`, response.status, await response.text());
             return null;
         }
         return await response.json();
