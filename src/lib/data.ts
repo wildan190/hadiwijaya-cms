@@ -91,13 +91,19 @@ export async function getHeroes(token: string): Promise<Hero[]> {
 export async function getFaqs(token: string, page: number = 1): Promise<PaginatedFaqs> {
   const headers = await getAuthHeaders(token);
   const defaultPaginatedData: PaginatedFaqs = { data: [], current_page: 1, last_page: 1, per_page: 10, total: 0 };
+  
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs?page=${page}`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch FAQs:', response.status, await response.text());
       return defaultPaginatedData;
     }
-    return await response.json();
+    const data = await response.json();
+    // Ensure data is always an array
+    if (!data.data) {
+      data.data = [];
+    }
+    return data;
   } catch (error) {
     console.error("Error fetching FAQs:", error);
     return defaultPaginatedData;
@@ -152,13 +158,19 @@ export async function getBlogById(token: string, id: number): Promise<Blog | nul
 export async function getProjects(token: string, page: number = 1): Promise<PaginatedProjects> {
   const headers = await getAuthHeaders(token);
   const defaultPaginatedData: PaginatedProjects = { data: [], current_page: 1, last_page: 1, per_page: 10, total: 0 };
+
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects?page=${page}`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch Projects:', response.status, await response.text());
       return defaultPaginatedData;
     }
-    return await response.json();
+    const data = await response.json();
+    // Ensure data is always an array
+    if (!data.data) {
+      data.data = [];
+    }
+    return data;
   } catch (error) {
     console.error("Error fetching Projects:", error);
     return defaultPaginatedData;
