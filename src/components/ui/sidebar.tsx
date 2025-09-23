@@ -133,6 +133,8 @@ const SidebarProvider = React.forwardRef<
       <SidebarContext.Provider value={contextValue}>
         <TooltipProvider delayDuration={0}>
           <div
+            ref={ref}
+            data-sidebar="wrapper"
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH,
@@ -140,12 +142,10 @@ const SidebarProvider = React.forwardRef<
                 ...style,
               } as React.CSSProperties
             }
-            data-sidebar="wrapper"
             className={cn(
               "group/sidebar-wrapper",
               className
             )}
-            ref={ref}
             {...props}
           >
             {children}
