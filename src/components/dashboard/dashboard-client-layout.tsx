@@ -30,10 +30,10 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
+import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons';
 import { logout } from '@/lib/actions';
 import type { SessionPayload } from '@/lib/definitions';
-import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 export function DashboardClientLayout({
   children,
