@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { redirect } from 'next/navigation';
-import { createSession, deleteSession } from '@/lib/session';
+import { createSession, deleteSession, getSession } from '@/lib/session';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
@@ -93,6 +93,21 @@ export async function login(prevState: any, formData: FormData) {
 }
 
 export async function logout() {
+  const session = await getSession();
+  if (session?.token) {
+    try {
+      await fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.token}`,
+          'Accept': 'application/json',
+        },
+      });
+    } catch (error) {
+      // Log error but still proceed with client-side logout
+      console.error('API logout failed:', error);
+    }
+  }
   await deleteSession();
   redirect('/login');
 }

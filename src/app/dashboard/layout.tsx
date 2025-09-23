@@ -29,14 +29,10 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/icons';
-import { getSession, deleteSession } from '@/lib/session';
+import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
+import { logout } from '@/lib/actions';
 
-async function logoutAction() {
-  'use server';
-  await deleteSession();
-  redirect('/login');
-}
 
 export default async function DashboardLayout({
   children,
@@ -75,7 +71,7 @@ export default async function DashboardLayout({
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter>
-            <form action={logoutAction} className="w-full">
+            <form action={logout} className="w-full">
                <Button variant="ghost" className="w-full justify-start gap-2 px-2">
                 <LogOut />
                 Logout
@@ -103,7 +99,7 @@ export default async function DashboardLayout({
                     </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <form action={logoutAction}>
+                <form action={logout}>
                    <DropdownMenuItem asChild>
                      <button type="submit" className="w-full">
                        <LogOut className="mr-2 h-4 w-4" />
