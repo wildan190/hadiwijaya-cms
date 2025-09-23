@@ -11,9 +11,9 @@ async function createSession(user: User, token: string) {
 
   cookies().set(SESSION_COOKIE_NAME, sessionData, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: true,
     expires: expiresAt,
-    sameSite: "lax",
+    sameSite: "none",
     path: "/",
   });
 }
