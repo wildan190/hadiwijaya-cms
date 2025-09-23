@@ -47,7 +47,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: { 
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {projectsData.data && projectsData.data.length > 0 ? (
+                            {projectsData && projectsData.data.length > 0 ? (
                                 projectsData.data.map((project) => (
                                     <TableRow key={project.id}>
                                         <TableCell>
@@ -83,7 +83,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: { 
                         </TableBody>
                     </Table>
                 </CardContent>
-                {projectsData.last_page > 1 && (
+                {projectsData && projectsData.last_page > 1 && (
                      <CardFooter>
                         <div className="flex w-full items-center justify-between pt-6">
                             <div className="text-xs text-muted-foreground">
