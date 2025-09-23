@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from 'react';
 import { useFormStatus } from 'react-dom';
-import { createHero, updateHero } from '@/lib/actions';
+import { saveHero } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,7 +30,7 @@ export function HeroForm({ hero, onClose }: HeroFormProps) {
   const { toast } = useToast();
   const isEditing = !!hero;
   
-  const action = isEditing ? updateHero.bind(null, hero.id) : createHero;
+  const action = saveHero.bind(null, hero?.id || null);
   const [state, formAction] = useActionState(action, undefined);
 
   useEffect(() => {

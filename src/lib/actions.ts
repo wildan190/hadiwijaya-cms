@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createSession, deleteSession, getSession } from '@/lib/session';
+import type { Hero } from '@/lib/definitions';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
@@ -144,7 +145,11 @@ async function getAuthHeaders() {
     };
 }
 
-export async function createHero(prevState: HeroFormState, formData: FormData): Promise<HeroFormState> {
+export async function saveHero(
+  id: number | null,
+  prevState: HeroFormState,
+  formData: FormData
+): Promise<HeroFormState> {
   const validatedFields = heroSchema.safeParse({
     title: formData.get('title'),
     subtitle: formData.get('subtitle'),
@@ -157,10 +162,15 @@ export async function createHero(prevState: HeroFormState, formData: FormData): 
     };
   }
 
+  const method = 'POST';
+  const url = id
+    ? `${API_BASE_URL}/api/v1/admin/heroes/${id}`
+    : `${API_BASE_URL}/api/v1/admin/heroes`;
+
   try {
     const headers = await getAuthHeaders();
-    const response = await fetch(`${API_BASE_URL}/api/v1/admin/heroes`, {
-      method: 'POST',
+    const response = await fetch(url, {
+      method,
       headers,
       body: JSON.stringify(validatedFields.data),
     });
@@ -168,49 +178,14 @@ export async function createHero(prevState: HeroFormState, formData: FormData): 
     const result = await response.json();
 
     if (!response.ok) {
-      return { message: result.message || 'Failed to create hero.' };
+      return { message: result.message || `Failed to ${id ? 'update' : 'create'} hero.` };
     }
-
   } catch (error) {
     return { message: 'An unexpected error occurred.' };
   }
 
   revalidatePath('/dashboard/heroes');
-  return { message: 'Hero created successfully.' };
-}
-
-export async function updateHero(id: number, prevState: HeroFormState, formData: FormData): Promise<HeroFormState> {
-   const validatedFields = heroSchema.safeParse({
-    title: formData.get('title'),
-    subtitle: formData.get('subtitle'),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Invalid data provided.',
-    };
-  }
-  
-  try {
-    const headers = await getAuthHeaders();
-    const response = await fetch(`${API_BASE_URL}/api/v1/admin/heroes/${id}`, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(validatedFields.data),
-    });
-
-     const result = await response.json();
-
-    if (!response.ok) {
-      return { message: result.message || 'Failed to update hero.' };
-    }
-  } catch (e) {
-    return { message: 'An unexpected error occurred.' };
-  }
-
-  revalidatePath('/dashboard/heroes');
-  return { message: 'Hero updated successfully.' };
+  return { message: `Hero ${id ? 'updated' : 'created'} successfully.` };
 }
 
 export async function deleteHero(id: number) {
@@ -220,7 +195,7 @@ export async function deleteHero(id: number) {
             method: 'DELETE',
             headers: {
                 ...headers,
-                'Content-Type': 'application/json' // Not strictly needed for DELETE but good practice
+                'Content-Type': 'application/json'
             },
         });
 
