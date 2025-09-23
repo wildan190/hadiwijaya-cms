@@ -1,39 +1,9 @@
 import { getSession } from "@/lib/session";
-import { SummaryData, DailyVisitor, TopBlog } from "@/lib/definitions";
 import SummaryCards from "@/components/dashboard/summary-cards";
 import VisitorsChart from "@/components/dashboard/visitors-chart";
 import TopBlogsTable from "@/components/dashboard/top-blogs-table";
 import { redirect } from "next/navigation";
-
-const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
-
-async function getDashboardData(token: string) {
-  const headers = {
-    'Authorization': `Bearer ${token}`,
-    'Accept': 'application/json',
-  };
-
-  try {
-    const [summaryRes, dailyRes, topBlogsRes] = await Promise.all([
-      fetch(`${API_BASE_URL}/api/v1/admin/visitors/summary`, { headers }),
-      fetch(`${API_BASE_URL}/api/v1/admin/visitors/daily`, { headers }),
-      fetch(`${API_BASE_URL}/api/v1/admin/visitors/top-blogs`, { headers }),
-    ]);
-
-    if (!summaryRes.ok || !dailyRes.ok || !topBlogsRes.ok) {
-      throw new Error('Failed to fetch dashboard data');
-    }
-
-    const summary: SummaryData = await summaryRes.json();
-    const daily: DailyVisitor[] = await dailyRes.json();
-    const topBlogs: TopBlog[] = await topBlogsRes.json();
-    
-    return { summary, daily, topBlogs };
-  } catch (error) {
-    console.error("Error fetching dashboard data:", error);
-    return { summary: null, daily: null, topBlogs: null };
-  }
-}
+import { getDashboardData } from "@/lib/data";
 
 export default async function DashboardPage() {
   const session = await getSession();
