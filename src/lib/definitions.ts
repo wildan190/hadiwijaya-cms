@@ -36,3 +36,10 @@ export type Hero = {
   title: string;
   subtitle: string | null;
 };
+
+export type Faq = {
+  id: number;
+  category: string;
+  question: string;
+  answer: string;
+};

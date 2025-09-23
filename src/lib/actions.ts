@@ -4,12 +4,23 @@ import { z } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createSession, deleteSession, getSession } from '@/lib/session';
-import type { Hero } from '@/lib/definitions';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
-// --- AUTH ACTIONS ---
+// --- HELPERS ---
+async function getAuthHeaders() {
+    const session = await getSession();
+    if (!session?.token) {
+        throw new Error("Not authenticated");
+    }
+    return {
+        'Authorization': `Bearer ${session.token}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+    };
+}
 
+// --- AUTH ACTIONS ---
 const registerSchema = z
   .object({
     name: z.string().min(1, 'Name is required'),
@@ -118,7 +129,6 @@ export async function logout() {
 
 
 // --- HERO ACTIONS ---
-
 const heroSchema = z.object({
   title: z.string().min(1, 'Title is required').max(255),
   subtitle: z.string().max(255).nullable(),
@@ -132,18 +142,6 @@ type HeroFormState = {
     _form?: string[];
   };
 };
-
-async function getAuthHeaders() {
-    const session = await getSession();
-    if (!session?.token) {
-        throw new Error("Not authenticated");
-    }
-    return {
-        'Authorization': `Bearer ${session.token}`,
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-    };
-}
 
 export async function saveHero(
   id: number | null,
@@ -212,4 +210,69 @@ export async function deleteHero(id: number) {
     }
 
     revalidatePath('/dashboard/heroes');
+}
+
+// --- FAQ ACTIONS ---
+const faqSchema = z.object({
+    category: z.string().min(1, 'Category is required'),
+    question: z.string().min(1, 'Question is required'),
+    answer: z.string().min(1, 'Answer is required'),
+});
+
+export async function saveFaq(id: number | null, prevState: any, formData: FormData) {
+    const validatedFields = faqSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Invalid data provided.',
+        };
+    }
+
+    const method = id ? 'PUT' : 'POST';
+    const url = id ? `${API_BASE_URL}/api/v1/admin/faq/${id}` : `${API_BASE_URL}/api/v1/admin/faq`;
+
+    try {
+        const headers = await getAuthHeaders();
+        const response = await fetch(url, {
+            method,
+            headers,
+            body: JSON.stringify(validatedFields.data),
+        });
+        
+        const result = await response.json();
+        
+        if (!response.ok) {
+            return { message: result.message || `Failed to ${id ? 'update' : 'create'} FAQ.` };
+        }
+    } catch (e) {
+        if (e instanceof Error) return { message: e.message };
+        return { message: 'An unexpected error occurred.' };
+    }
+
+    revalidatePath('/dashboard/faqs');
+    redirect('/dashboard/faqs');
+}
+
+
+export async function deleteFaq(id: number) {
+  try {
+      const headers = await getAuthHeaders();
+      const response = await fetch(`${API_BASE_URL}/api/v1/admin/faq/${id}`, {
+          method: 'DELETE',
+          headers,
+      });
+
+      if (!response.ok) {
+          const result = await response.json();
+          throw new Error(result.message || 'Failed to delete FAQ.');
+      }
+  } catch (error) {
+      if (error instanceof Error) {
+          return { message: error.message };
+      }
+      return { message: 'An unexpected error occurred' };
+  }
+
+  revalidatePath('/dashboard/faqs');
 }

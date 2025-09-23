@@ -1,12 +1,16 @@
-import { SummaryData, DailyVisitor, TopBlog, Hero } from '@/lib/definitions';
+import { SummaryData, DailyVisitor, TopBlog, Hero, Faq } from '@/lib/definitions';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
+async function getAuthHeaders(token: string) {
+    return {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/json',
+    };
+}
+
 export async function getDashboardData(token: string) {
-  const headers = {
-    'Authorization': `Bearer ${token}`,
-    'Accept': 'application/json',
-  };
+  const headers = await getAuthHeaders(token);
 
   try {
     const [summaryRes, dailyRes, topBlogsRes] = await Promise.all([
@@ -37,10 +41,7 @@ export async function getDashboardData(token: string) {
 }
 
 export async function getHeroes(token: string): Promise<Hero[]> {
-  const headers = {
-    'Authorization': `Bearer ${token}`,
-    'Accept': 'application/json',
-  };
+  const headers = await getAuthHeaders(token);
 
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/admin/heroes`, {
@@ -59,4 +60,34 @@ export async function getHeroes(token: string): Promise<Hero[]> {
     console.error("Error fetching heroes:", error);
     return [];
   }
+}
+
+export async function getFaqs(token: string): Promise<Faq[]> {
+  const headers = await getAuthHeaders(token);
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/faq`, { headers, cache: 'no-store' });
+    if (!response.ok) {
+      console.error('Failed to fetch FAQs:', response.status);
+      return [];
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching FAQs:", error);
+    return [];
+  }
+}
+
+export async function getFaqById(token: string, id: number): Promise<Faq | null> {
+    const headers = await getAuthHeaders(token);
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/faq/${id}`, { headers, cache: 'no-store' });
+        if (!response.ok) {
+            console.error(`Failed to fetch FAQ with id ${id}:`, response.status);
+            return null;
+        }
+        return await response.json();
+    } catch (error) {
+        console.error(`Error fetching FAQ with id ${id}:`, error);
+        return null;
+    }
 }
