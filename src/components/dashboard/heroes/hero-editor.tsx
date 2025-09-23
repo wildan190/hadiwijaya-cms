@@ -1,18 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useActionState, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Hero } from '@/lib/definitions';
 import { HeroForm } from './hero-form';
 import { DeleteHeroAlert } from './delete-hero-alert';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
-import { useActionState, useEffect } from 'react';
 import { saveHero } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useFormStatus } from 'react-dom';
+import { AlertCircle } from 'lucide-react';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -22,7 +21,6 @@ function SubmitButton() {
     </Button>
   );
 }
-
 
 export function HeroEditor({ hero }: { hero: Hero }) {
   const { toast } = useToast();
@@ -50,7 +48,7 @@ export function HeroEditor({ hero }: { hero: Hero }) {
 
   return (
     <>
-      <Card>
+      <Card className="bg-muted/30">
         <form action={formAction}>
            <CardHeader>
              <CardTitle>{hero.title}</CardTitle>

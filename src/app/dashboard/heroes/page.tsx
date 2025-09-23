@@ -2,11 +2,12 @@ import { getSession } from "@/lib/session";
 import { getHeroes } from "@/lib/data";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { AddHeroButton } from "@/components/dashboard/heroes/add-hero-button";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HeroEditor } from "@/components/dashboard/heroes/hero-editor";
 import { Hero } from "@/lib/definitions";
+import { AddHeroForm } from "@/components/dashboard/heroes/add-hero-form";
+import { Separator } from "@/components/ui/separator";
 
 export const dynamic = 'force-dynamic';
 
@@ -20,13 +21,16 @@ export default async function HeroesPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <AddHeroForm />
+
+      <Separator />
+
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader>
             <div>
-                <CardTitle className="font-headline">Manage Heroes</CardTitle>
-                <CardDescription>Add, edit, or delete your hero sections.</CardDescription>
+                <CardTitle className="font-headline">Manage Existing Heroes</CardTitle>
+                <CardDescription>Edit or delete your existing hero sections below.</CardDescription>
             </div>
-          <AddHeroButton />
         </CardHeader>
         <CardContent>
             <Suspense fallback={<Skeleton className="h-64 w-full" />}>
@@ -37,7 +41,7 @@ export default async function HeroesPage() {
                         ))
                     ) : (
                         <div className="flex items-center justify-center h-48 rounded-md border border-dashed">
-                            <p className="text-muted-foreground">No heroes found. Click "Add Hero" to create one.</p>
+                            <p className="text-muted-foreground">No heroes found. Add one using the form above.</p>
                         </div>
                     )}
                 </div>
