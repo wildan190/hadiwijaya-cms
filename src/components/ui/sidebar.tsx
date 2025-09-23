@@ -9,7 +9,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Sheet, SheetContent } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import {
   Tooltip,
   TooltipContent,
@@ -157,6 +157,7 @@ const Sidebar = React.forwardRef<
           className="w-[var(--sidebar-width)] flex flex-col bg-sidebar p-0 text-sidebar-foreground"
           style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
         >
+          <SheetTitle className="sr-only">Sidebar</SheetTitle>
           {children}
         </SheetContent>
       </Sheet>
@@ -261,7 +262,7 @@ const SidebarContent = React.forwardRef<
     <div
       ref={ref}
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-2 overflow-auto",
+        "flex-1 min-h-0 flex-col gap-2 overflow-auto",
         className
       )}
       {...props}
