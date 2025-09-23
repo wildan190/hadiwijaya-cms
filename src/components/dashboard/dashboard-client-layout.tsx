@@ -29,7 +29,6 @@ import {
   SidebarFooter,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons';
 import { logout } from '@/lib/actions';
 import type { SessionPayload } from '@/lib/definitions';
@@ -85,7 +84,7 @@ export function DashboardClientLayout({
           </SidebarFooter>
         </Sidebar>
 
-        <main className="flex flex-1 flex-col">
+        <main className="flex-1 flex flex-col">
           <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6 md:justify-end">
             <SidebarTrigger className="md:hidden" />
             <DropdownMenu>
