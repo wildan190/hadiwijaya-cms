@@ -140,6 +140,7 @@ const SidebarProvider = React.forwardRef<
                 ...style,
               } as React.CSSProperties
             }
+            data-sidebar="wrapper"
             className={cn(
               "group/sidebar-wrapper",
               className
