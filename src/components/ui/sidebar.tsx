@@ -403,7 +403,7 @@ const SidebarMenuButton = React.forwardRef<
     const { state } = useSidebar()
 
     const buttonContent = (
-      <>
+      <div className="flex w-full items-center gap-2">
         {React.Children.map(children, (child, index) => {
           if (React.isValidElement(child) && child.type === 'svg') {
             return React.cloneElement(child, {
@@ -415,7 +415,7 @@ const SidebarMenuButton = React.forwardRef<
           }
           return child;
         })}
-      </>
+      </div>
     );
     
     const button = (
