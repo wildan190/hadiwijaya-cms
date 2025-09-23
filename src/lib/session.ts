@@ -5,9 +5,9 @@ import { User, SessionPayload } from "@/lib/definitions";
 
 const SESSION_COOKIE_NAME = "session";
 
-export async function createSession(user: User, token: string) {
+export async function createSession(payload: SessionPayload) {
   const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000); // 1 year
-  const sessionData = JSON.stringify({ user, token });
+  const sessionData = JSON.stringify(payload);
 
   cookies().set(SESSION_COOKIE_NAME, sessionData, {
     httpOnly: true,
@@ -24,11 +24,9 @@ export async function getSession(): Promise<SessionPayload | null> {
 
   try {
     const session = JSON.parse(cookie);
-    // No need to manually check expiry, browser handles it.
     return session;
   } catch (error) {
     console.error("Failed to parse session cookie:", error);
-    // If parsing fails, the cookie is invalid, delete it.
     await deleteSession();
     return null;
   }

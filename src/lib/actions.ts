@@ -67,7 +67,7 @@ export async function register(prevState: any, formData: FormData) {
     }
 
     // Create a new session upon successful registration
-    await createSession(result.user, result.token);
+    await createSession({ user: result.user, token: result.token });
   } catch (error) {
     return { message: 'An unexpected error occurred.' };
   }
@@ -106,7 +106,7 @@ export async function login(prevState: any, formData: FormData) {
     }
     
     // Create a new session upon successful login
-    await createSession(result.user, result.token);
+    await createSession({ user: result.user, token: result.token });
 
   } catch (error) {
     return { message: 'Could not connect to the server.' };
@@ -186,6 +186,12 @@ export async function saveHero(
     if (!response.ok) {
       return { message: result.message || `Failed to ${id ? 'update' : 'create'} hero.` };
     }
+
+    if (result.token) {
+      const session = await getSession();
+      await createSession({ user: session!.user, token: result.token });
+    }
+
   } catch (error) {
     return { message: 'An unexpected error occurred.' };
   }
@@ -210,6 +216,11 @@ export async function deleteHero(id: number) {
             throw new Error(result.message || 'Failed to delete hero.');
         }
 
+        const result = await response.json();
+        if (result.token) {
+          const session = await getSession();
+          await createSession({ user: session!.user, token: result.token });
+        }
     } catch (error) {
         if (error instanceof Error) {
             return { message: error.message };
@@ -253,6 +264,11 @@ export async function saveFaq(id: number | null, prevState: any, formData: FormD
         if (!response.ok) {
             return { message: result.message || `Failed to ${id ? 'update' : 'create'} FAQ.` };
         }
+
+        if (result.token) {
+          const session = await getSession();
+          await createSession({ user: session!.user, token: result.token });
+        }
     } catch (e) {
         if (e instanceof Error) return { message: e.message };
         return { message: 'An unexpected error occurred.' };
@@ -275,6 +291,13 @@ export async function deleteFaq(id: number) {
           const result = await response.json();
           throw new Error(result.message || 'Failed to delete FAQ.');
       }
+      
+      const result = await response.json();
+      if (result.token) {
+        const session = await getSession();
+        await createSession({ user: session!.user, token: result.token });
+      }
+
   } catch (error) {
       if (error instanceof Error) {
           return { message: error.message };
@@ -343,6 +366,11 @@ export async function saveBlog(id: number | null, prevState: any, formData: Form
             console.error('API Error:', result);
             return { message: result.message || `Failed to ${id ? 'update' : 'create'} blog.` };
         }
+        
+        if (result.token) {
+            const session = await getSession();
+            await createSession({ user: session!.user, token: result.token });
+        }
 
     } catch (e) {
         if (e instanceof Error) return { message: e.message };
@@ -365,6 +393,12 @@ export async function deleteBlog(id: number) {
         if (!response.ok) {
             const result = await response.json();
             throw new Error(result.message || 'Failed to delete blog.');
+        }
+
+        const result = await response.json();
+        if (result.token) {
+            const session = await getSession();
+            await createSession({ user: session!.user, token: result.token });
         }
     } catch (error) {
         if (error instanceof Error) {
@@ -426,6 +460,11 @@ export async function saveProject(id: number | null, prevState: any, formData: F
             console.error('API Error:', result);
             return { message: result.message || `Failed to ${id ? 'update' : 'create'} project.` };
         }
+        
+        if (result.token) {
+            const session = await getSession();
+            await createSession({ user: session!.user, token: result.token });
+        }
 
     } catch (e) {
         if (e instanceof Error) return { message: e.message };
@@ -447,6 +486,12 @@ export async function deleteProject(id: number) {
         if (!response.ok) {
             const result = await response.json();
             throw new Error(result.message || 'Failed to delete project.');
+        }
+
+        const result = await response.json();
+        if (result.token) {
+            const session = await getSession();
+            await createSession({ user: session!.user, token: result.token });
         }
     } catch (error) {
         if (error instanceof Error) {
