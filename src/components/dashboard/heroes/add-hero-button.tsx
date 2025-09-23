@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useActionState, useEffect } from 'react';
+import { useState, useActionState, useEffect, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { HeroForm } from './hero-form';
@@ -11,6 +11,7 @@ export function AddHeroButton() {
   const [isOpen, setIsOpen] = useState(false);
   const action = saveHero.bind(null, null);
   const [state, formAction] = useActionState(action, undefined);
+  const [isPending, startTransition] = useTransition();
 
   // When the form submission is successful (no errors), close the dialog
   useEffect(() => {
@@ -22,8 +23,10 @@ export function AddHeroButton() {
   // Reset form state when dialog is closed
   useEffect(() => {
     if (!isOpen) {
-      // A little trick to reset the useActionState
-      formAction(new FormData()); 
+      startTransition(() => {
+         // A little trick to reset the useActionState
+        formAction(new FormData());
+      });
     }
   }, [isOpen, formAction]);
 
@@ -42,12 +45,10 @@ export function AddHeroButton() {
             </DialogDescription>
           </DialogHeader>
           {/* Pass the form action and state down to the form */}
-          <form action={formAction}>
-            <HeroForm
-              onClose={() => setIsOpen(false)}
-              state={{...state, __formAction: formAction}}
-            />
-          </form>
+          <HeroForm
+            onClose={() => setIsOpen(false)}
+            state={{...state, __formAction: formAction}}
+          />
         </DialogContent>
       </Dialog>
     </>
