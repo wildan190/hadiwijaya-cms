@@ -31,7 +31,7 @@ export async function getDashboardData(token: string) {
 
     const summary: SummaryData = await summaryRes.json();
     const daily: DailyVisitor[] = await dailyRes.json();
-    const topBlogs: TopBlog[] = await topBlogs.json();
+    const topBlogs: TopBlog[] = await topBlogsRes.json();
     
     return { summary, daily, topBlogs };
   } catch (error) {
@@ -62,18 +62,18 @@ export async function getHeroes(token: string): Promise<Hero[]> {
   }
 }
 
-export async function getFaqs(token: string): Promise<Faq[] | null> {
+export async function getFaqs(token: string): Promise<Faq[]> {
   const headers = await getAuthHeaders(token);
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch FAQs:', response.status);
-      return null;
+      return [];
     }
     return await response.json();
   } catch (error) {
     console.error("Error fetching FAQs:", error);
-    return null;
+    return [];
   }
 }
 
