@@ -156,24 +156,24 @@ export async function saveHero(
   prevState: HeroFormState,
   formData: FormData
 ): Promise<HeroFormState> {
-  const validatedFields = heroSchema.safeParse({
-    title: formData.get('title'),
-    subtitle: formData.get('subtitle'),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Invalid data provided.',
-    };
-  }
-
-  const method = 'POST';
-  const url = id
-    ? `${API_BASE_URL}/api/v1/admin/heroes/${id}`
-    : `${API_BASE_URL}/api/v1/admin/heroes`;
-
   try {
+    const validatedFields = heroSchema.safeParse({
+      title: formData.get('title'),
+      subtitle: formData.get('subtitle'),
+    });
+
+    if (!validatedFields.success) {
+      return {
+        errors: validatedFields.error.flatten().fieldErrors,
+        message: 'Invalid data provided.',
+      };
+    }
+
+    const method = 'POST';
+    const url = id
+      ? `${API_BASE_URL}/api/v1/admin/heroes/${id}`
+      : `${API_BASE_URL}/api/v1/admin/heroes`;
+
     const headers = await getAuthHeaders();
     const response = await fetch(url, {
       method,
@@ -189,15 +189,19 @@ export async function saveHero(
 
     if (result.token) {
       const session = await getSession();
-      await createSession({ user: session!.user, token: result.token });
+      if (!session) throw new Error("Session not found after hero save");
+      await createSession({ user: session.user, token: result.token });
     }
 
-  } catch (error) {
-    return { message: 'An unexpected error occurred.' };
-  }
+    revalidatePath('/dashboard/heroes');
+    return { message: `Hero ${id ? 'updated' : 'created'} successfully.` };
 
-  revalidatePath('/dashboard/heroes');
-  return { message: `Hero ${id ? 'updated' : 'created'} successfully.` };
+  } catch (error) {
+      if (error instanceof Error) {
+        return { message: error.message };
+      }
+      return { message: 'An unexpected error occurred.' };
+  }
 }
 
 export async function deleteHero(id: number) {
@@ -219,7 +223,8 @@ export async function deleteHero(id: number) {
         const result = await response.json();
         if (result.token) {
           const session = await getSession();
-          await createSession({ user: session!.user, token: result.token });
+          if (!session) throw new Error("Session not found after hero delete");
+          await createSession({ user: session.user, token: result.token });
         }
     } catch (error) {
         if (error instanceof Error) {
@@ -239,36 +244,37 @@ const faqSchema = z.object({
 });
 
 export async function saveFaq(id: number | null, prevState: any, formData: FormData) {
-    const validatedFields = faqSchema.safeParse(Object.fromEntries(formData.entries()));
-
-    if (!validatedFields.success) {
-        return {
-            errors: validatedFields.error.flatten().fieldErrors,
-            message: 'Invalid data provided.',
-        };
-    }
-
-    const method = id ? 'PUT' : 'POST';
-    const url = id ? `${API_BASE_URL}/api/v1/admin/faqs/${id}` : `${API_BASE_URL}/api/v1/admin/faqs`;
-
     try {
-        const headers = await getAuthHeaders();
-        const response = await fetch(url, {
-            method,
-            headers,
-            body: JSON.stringify(validatedFields.data),
-        });
-        
-        const result = await response.json();
-        
-        if (!response.ok) {
-            return { message: result.message || `Failed to ${id ? 'update' : 'create'} FAQ.` };
-        }
+      const validatedFields = faqSchema.safeParse(Object.fromEntries(formData.entries()));
 
-        if (result.token) {
-          const session = await getSession();
-          await createSession({ user: session!.user, token: result.token });
-        }
+      if (!validatedFields.success) {
+          return {
+              errors: validatedFields.error.flatten().fieldErrors,
+              message: 'Invalid data provided.',
+          };
+      }
+
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `${API_BASE_URL}/api/v1/admin/faqs/${id}` : `${API_BASE_URL}/api/v1/admin/faqs`;
+
+      const headers = await getAuthHeaders();
+      const response = await fetch(url, {
+          method,
+          headers,
+          body: JSON.stringify(validatedFields.data),
+      });
+      
+      const result = await response.json();
+      
+      if (!response.ok) {
+          return { message: result.message || `Failed to ${id ? 'update' : 'create'} FAQ.` };
+      }
+
+      if (result.token) {
+        const session = await getSession();
+        if (!session) throw new Error("Session not found after FAQ save");
+        await createSession({ user: session.user, token: result.token });
+      }
     } catch (e) {
         if (e instanceof Error) return { message: e.message };
         return { message: 'An unexpected error occurred.' };
@@ -295,7 +301,8 @@ export async function deleteFaq(id: number) {
       const result = await response.json();
       if (result.token) {
         const session = await getSession();
-        await createSession({ user: session!.user, token: result.token });
+        if (!session) throw new Error("Session not found after FAQ delete");
+        await createSession({ user: session.user, token: result.token });
       }
 
   } catch (error) {
@@ -330,52 +337,53 @@ const blogSchema = z.object({
 });
 
 export async function saveBlog(id: number | null, prevState: any, formData: FormData) {
-    const data = Object.fromEntries(formData.entries());
-
-    // If headline_img is not a file (i.e., not changed), remove it from validation.
-    if (data.headline_img && typeof data.headline_img !== 'object') {
-        delete (data as any).headline_img;
-    }
-    
-    const validatedFields = blogSchema.safeParse(data);
-
-    if (!validatedFields.success) {
-        return {
-            errors: validatedFields.error.flatten().fieldErrors,
-        };
-    }
-    
-    // The API uses 'sometimes' so we can submit empty fields for update.
-    const url = id ? `${API_BASE_URL}/api/v1/admin/blogs/${id}` : `${API_BASE_URL}/api/v1/admin/blogs`;
-    // For updates, Laravel expects a POST request with a _method field.
-    if (id) {
-        formData.append('_method', 'PUT');
-    }
-
     try {
-        const headers = await getAuthHeaders(true); // multipart
-        const response = await fetch(url, {
-            method: 'POST', // Always POST for FormData with files
-            headers,
-            body: formData,
-        });
+      const data = Object.fromEntries(formData.entries());
 
-        const result = await response.json();
-        
-        if (!response.ok) {
-            console.error('API Error:', result);
-            return { message: result.message || `Failed to ${id ? 'update' : 'create'} blog.` };
-        }
-        
-        if (result.token) {
-            const session = await getSession();
-            await createSession({ user: session!.user, token: result.token });
-        }
+      // If headline_img is not a file (i.e., not changed), remove it from validation.
+      if (data.headline_img && typeof data.headline_img !== 'object') {
+          delete (data as any).headline_img;
+      }
+      
+      const validatedFields = blogSchema.safeParse(data);
 
+      if (!validatedFields.success) {
+          return {
+              errors: validatedFields.error.flatten().fieldErrors,
+          };
+      }
+      
+      // The API uses 'sometimes' so we can submit empty fields for update.
+      const url = id ? `${API_BASE_URL}/api/v1/admin/blogs/${id}` : `${API_BASE_URL}/api/v1/admin/blogs`;
+      // For updates, Laravel expects a POST request with a _method field.
+      if (id) {
+          formData.append('_method', 'PUT');
+      }
+
+      const headers = await getAuthHeaders(true); // multipart
+      const response = await fetch(url, {
+          method: 'POST', // Always POST for FormData with files
+          headers,
+          body: formData,
+      });
+
+      const result = await response.json();
+      
+      if (!response.ok) {
+          console.error('API Error:', result);
+          return { message: result.message || `Failed to ${id ? 'update' : 'create'} blog.` };
+      }
+      
+      if (result.token) {
+          const session = await getSession();
+          if (!session) throw new Error("Session not found after blog save");
+          await createSession({ user: session.user, token: result.token });
+      }
     } catch (e) {
         if (e instanceof Error) return { message: e.message };
         return { message: 'An unexpected error occurred.' };
     }
+
 
     revalidatePath('/dashboard/blogs');
     redirect('/dashboard/blogs');
@@ -398,7 +406,8 @@ export async function deleteBlog(id: number) {
         const result = await response.json();
         if (result.token) {
             const session = await getSession();
-            await createSession({ user: session!.user, token: result.token });
+            if (!session) throw new Error("Session not found after blog delete");
+            await createSession({ user: session.user, token: result.token });
         }
     } catch (error) {
         if (error instanceof Error) {
@@ -426,46 +435,46 @@ const projectSchema = z.object({
 });
 
 export async function saveProject(id: number | null, prevState: any, formData: FormData) {
-    const data = Object.fromEntries(formData.entries());
-    
-    // If picture_upload is not a file (i.e., not changed), remove it from validation.
-    if (data.picture_upload && typeof data.picture_upload !== 'object') {
-       delete (data as any).picture_upload;
-    }
-
-    const validatedFields = projectSchema.safeParse(data);
-
-    if (!validatedFields.success) {
-        return {
-            errors: validatedFields.error.flatten().fieldErrors,
-        };
-    }
-
-    const url = id ? `${API_BASE_URL}/api/v1/admin/projects/${id}` : `${API_BASE_URL}/api/v1/admin/projects`;
-    if (id) {
-        formData.append('_method', 'PUT');
-    }
-
     try {
-        const headers = await getAuthHeaders(true); // multipart
-        const response = await fetch(url, {
-            method: 'POST',
-            headers,
-            body: formData,
-        });
+      const data = Object.fromEntries(formData.entries());
+      
+      // If picture_upload is not a file (i.e., not changed), remove it from validation.
+      if (data.picture_upload && typeof data.picture_upload !== 'object') {
+        delete (data as any).picture_upload;
+      }
 
-        const result = await response.json();
-        
-        if (!response.ok) {
-            console.error('API Error:', result);
-            return { message: result.message || `Failed to ${id ? 'update' : 'create'} project.` };
-        }
-        
-        if (result.token) {
-            const session = await getSession();
-            await createSession({ user: session!.user, token: result.token });
-        }
+      const validatedFields = projectSchema.safeParse(data);
 
+      if (!validatedFields.success) {
+          return {
+              errors: validatedFields.error.flatten().fieldErrors,
+          };
+      }
+
+      const url = id ? `${API_BASE_URL}/api/v1/admin/projects/${id}` : `${API_BASE_URL}/api/v1/admin/projects`;
+      if (id) {
+          formData.append('_method', 'PUT');
+      }
+
+      const headers = await getAuthHeaders(true); // multipart
+      const response = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: formData,
+      });
+
+      const result = await response.json();
+      
+      if (!response.ok) {
+          console.error('API Error:', result);
+          return { message: result.message || `Failed to ${id ? 'update' : 'create'} project.` };
+      }
+      
+      if (result.token) {
+          const session = await getSession();
+          if (!session) throw new Error("Session not found after project save");
+          await createSession({ user: session.user, token: result.token });
+      }
     } catch (e) {
         if (e instanceof Error) return { message: e.message };
         return { message: 'An unexpected error occurred.' };
@@ -491,7 +500,8 @@ export async function deleteProject(id: number) {
         const result = await response.json();
         if (result.token) {
             const session = await getSession();
-            await createSession({ user: session!.user, token: result.token });
+            if (!session) throw new Error("Session not found after project delete");
+            await createSession({ user: session.user, token: result.token });
         }
     } catch (error) {
         if (error instanceof Error) {
