@@ -47,7 +47,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams?: { 
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {projectsData.data.length > 0 ? (
+                            {projectsData.data && projectsData.data.length > 0 ? (
                                 projectsData.data.map((project) => (
                                     <TableRow key={project.id}>
                                         <TableCell>
