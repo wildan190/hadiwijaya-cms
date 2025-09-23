@@ -30,7 +30,7 @@ export function ProjectForm({ project }: { project?: Project | null }) {
   const action = saveProject.bind(null, project?.id || null);
   const [state, formAction] = useActionState(action, undefined);
 
-  const [imagePreview, setImagePreview] = useState<string | null>(project?.picture_upload ? `${API_DOMAIN}/storage/${project.picture_upload}` : null);
+  const [imagePreview, setImagePreview] = useState<string | null>(project?.picture_upload || null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -88,7 +88,12 @@ export function ProjectForm({ project }: { project?: Project | null }) {
                     <Input id="picture_upload" name="picture_upload" type="file" accept="image/*" onChange={handleImageChange} ref={fileInputRef} />
                      {imagePreview && (
                         <div className="mt-4 relative aspect-video w-full max-w-sm overflow-hidden rounded-md">
-                            <Image src={imagePreview} alt="Image Preview" fill className="object-cover" />
+                            <Image 
+                                src={imagePreview.startsWith('data:') ? imagePreview : `${API_DOMAIN}/storage/${imagePreview}`} 
+                                alt="Image Preview" 
+                                fill 
+                                className="object-cover" 
+                            />
                         </div>
                     )}
                     {state?.errors?.picture_upload && <p className="text-sm text-destructive">{state.errors.picture_upload.join(', ')}</p>}
