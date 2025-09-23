@@ -4,9 +4,14 @@ import { useState } from 'react';
 import { Hero } from '@/lib/definitions';
 import { HeroForm } from './hero-form';
 import { DeleteHeroAlert } from './delete-hero-alert';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
+import { useActionState, useEffect } from 'react';
+import { saveHero } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { AlertCircle } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useFormStatus } from 'react-dom';
 
 function SubmitButton() {
@@ -18,18 +23,47 @@ function SubmitButton() {
   );
 }
 
+
 export function HeroEditor({ hero }: { hero: Hero }) {
+  const { toast } = useToast();
   const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  
+  const action = saveHero.bind(null, hero.id);
+  const [state, formAction] = useActionState(action, undefined);
+
+  useEffect(() => {
+    if (state?.message) {
+      if (state.errors) {
+         toast({
+          variant: "destructive",
+          title: "Error",
+          description: state.message,
+        });
+      } else {
+        toast({
+          title: "Success",
+          description: state.message,
+        });
+      }
+    }
+  }, [state, toast]);
 
   return (
     <>
       <Card>
-        <form action={(formData) => saveHero(hero.id, undefined, formData)}>
-          <CardHeader>
-            {/* The form lives here but fields are in content/footer */}
+        <form action={formAction}>
+           <CardHeader>
+             <CardTitle>{hero.title}</CardTitle>
+             {state?.errors?._form && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Action Failed</AlertTitle>
+                  <AlertDescription>{state.errors._form.join(', ')}</AlertDescription>
+                </Alert>
+             )}
           </CardHeader>
           <CardContent>
-            <HeroForm hero={hero} showSubmitButton={false} />
+            <HeroForm hero={hero} state={state} />
           </CardContent>
           <CardFooter className="flex justify-between bg-muted/50 py-3 px-6 rounded-b-lg -mx-6 -mb-6">
             <Button
@@ -38,7 +72,7 @@ export function HeroEditor({ hero }: { hero: Hero }) {
               size="sm"
               onClick={() => setDeleteAlertOpen(true)}
             >
-              <Trash2 className="mr-2" />
+              <Trash2 className="mr-2 h-4 w-4" />
               Delete
             </Button>
             <SubmitButton />
@@ -54,7 +88,3 @@ export function HeroEditor({ hero }: { hero: Hero }) {
     </>
   );
 }
-
-// We need to re-import saveHero here because it's used inside the form action which is
-// a server action and we can't pass functions from server to client components.
-import { saveHero } from '@/lib/actions';
