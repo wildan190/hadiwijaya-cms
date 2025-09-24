@@ -165,17 +165,4 @@ export async function getPricingTables(token: string): Promise<PricingTable[] | 
   }
 }
 
-export async function getPricingTableById(token: string, id: number): Promise<PricingTable | null> {
-    try {
-        const headers = await getAuthHeaders(token);
-        const response = await fetch(`${API_BASE_URL}/api/v1/admin/pricing-tables/${id}`, { headers, cache: 'no-store' });
-        if (!response.ok) {
-            console.error(`Failed to fetch Pricing Table with id ${id}:`, response.status, await response.text());
-            return null;
-        }
-        return await response.json();
-    } catch (error) {
-        console.error(`Error fetching Pricing Table with id ${id}:`, error);
-        return null;
-    }
-}
+    

@@ -1,76 +1,184 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
+import { useFieldArray, useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { PricingTable } from '@/lib/definitions';
-import { savePricingTable } from '@/lib/actions';
+import { batchUpdatePricingTables } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle } from 'lucide-react';
-import Link from 'next/link';
+import { AlertCircle, PlusCircle, Trash2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Label } from '@/components/ui/label';
 
-function SubmitButton({ isEditing }: { isEditing: boolean }) {
+const pricingItemSchema = z.object({
+    id: z.number().optional(),
+    size: z.string().min(1, { message: 'Size is required' }),
+    alat_berat_hydraulic: z.string().optional().nullable(),
+    mini_crane: z.string().optional().nullable(),
+    straus_pile: z.string().optional().nullable(),
+});
+
+const schema = z.object({
+    items: z.array(pricingItemSchema),
+});
+
+type FormData = z.infer<typeof schema>;
+
+function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? (isEditing ? 'Saving...' : 'Creating...') : (isEditing ? 'Save Changes' : 'Create Pricing')}
+      {pending ? 'Saving...' : 'Save Changes'}
     </Button>
   );
 }
 
-export function PricingForm({ pricingTable }: { pricingTable?: PricingTable | null }) {
-  const isEditing = !!pricingTable;
-  const action = savePricingTable.bind(null, pricingTable?.id || null);
-  const [state, formAction] = useActionState(action, undefined);
+export function PricingEditor({ pricing }: { pricing: PricingTable[] }) {
+    const { toast } = useToast();
+    const [deletedIds, setDeletedIds] = useState<number[]>([]);
 
-  return (
-    <form action={formAction}>
-        <Card>
-            <CardHeader>
-                <CardTitle>{isEditing ? 'Edit Pricing' : 'Create New Pricing'}</CardTitle>
-                <CardDescription>Fill in the details below. Fields marked with * are required.</CardDescription>
-                {state?.message && (
-                    <Alert variant="destructive">
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertTitle>Action Failed</AlertTitle>
-                        <AlertDescription>{state.message}</AlertDescription>
-                    </Alert>
-                )}
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="space-y-2">
-                    <Label htmlFor="size">Size *</Label>
-                    <Input id="size" name="size" defaultValue={pricingTable?.size} required placeholder='e.g., "Ø 30 cm"' />
-                    {state?.errors?.size && <p className="text-sm text-destructive">{state.errors.size.join(', ')}</p>}
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="alat_berat_hydraulic">Alat Berat Hydraulic</Label>
-                        <Input id="alat_berat_hydraulic" name="alat_berat_hydraulic" defaultValue={pricingTable?.alat_berat_hydraulic || ''} placeholder='e.g., "Rp. 250.000,- / m"'/>
-                        {state?.errors?.alat_berat_hydraulic && <p className="text-sm text-destructive">{state.errors.alat_berat_hydraulic.join(', ')}</p>}
+    const {
+        control,
+        handleSubmit,
+        formState: { errors },
+        reset
+    } = useForm<FormData>({
+        resolver: zodResolver(schema),
+        defaultValues: {
+            items: pricing,
+        },
+    });
+
+    useEffect(() => {
+        reset({ items: pricing });
+    }, [pricing, reset]);
+
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: 'items',
+    });
+
+    const [state, formAction] = useActionState(batchUpdatePricingTables, undefined);
+
+    const handleFormSubmit = (data: FormData) => {
+        const formData = new FormData();
+        formData.append('items', JSON.stringify(data.items));
+        formData.append('deleted_ids', JSON.stringify(deletedIds));
+        formAction(formData);
+    };
+    
+    useEffect(() => {
+        if (state?.message) {
+            const variant = state.errors ? 'destructive' : 'default';
+            toast({
+                title: state.errors ? 'Error' : 'Success',
+                description: state.message,
+                variant: variant,
+            });
+            if (!state.errors) {
+                setDeletedIds([]);
+            }
+        }
+    }, [state, toast]);
+
+    const handleRemove = (index: number) => {
+        const item = fields[index];
+        if (item.id) {
+            setDeletedIds((prev) => [...prev, item.id]);
+        }
+        remove(index);
+    };
+
+    return (
+        <form onSubmit={handleSubmit(handleFormSubmit)}>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Pricing Editor</CardTitle>
+                    <CardDescription>Add, edit, or remove pricing tiers. Click "Save Changes" when you're done.</CardDescription>
+                    {state?.errors?._form && (
+                        <Alert variant="destructive">
+                            <AlertCircle className="h-4 w-4" />
+                            <AlertTitle>Save Failed</AlertTitle>
+                            <AlertDescription>{state.errors._form.join(', ')}</AlertDescription>
+                        </Alert>
+                    )}
+                </CardHeader>
+                <CardContent>
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="w-[200px]">Size</TableHead>
+                                    <TableHead>Alat Berat Hydraulic</TableHead>
+                                    <TableHead>Mini Crane</TableHead>
+                                    <TableHead>Straus Pile</TableHead>
+                                    <TableHead className="w-[50px]"></TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {fields.map((field, index) => (
+                                    <TableRow key={field.id}>
+                                        <TableCell>
+                                            <Controller
+                                                name={`items.${index}.size`}
+                                                control={control}
+                                                render={({ field }) => <Input {...field} placeholder='e.g., "Ø 30 cm"' />}
+                                            />
+                                            {errors.items?.[index]?.size && <p className="text-sm text-destructive mt-1">{errors.items[index]?.size?.message}</p>}
+                                        </TableCell>
+                                        <TableCell>
+                                            <Controller
+                                                name={`items.${index}.alat_berat_hydraulic`}
+                                                control={control}
+                                                render={({ field }) => <Input {...field} value={field.value ?? ''} placeholder='e.g., "Rp. 250.000,- / m"' />}
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Controller
+                                                name={`items.${index}.mini_crane`}
+                                                control={control}
+                                                render={({ field }) => <Input {...field} value={field.value ?? ''} placeholder='e.g., "Rp. 250.000,- / m"' />}
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Controller
+                                                name={`items.${index}.straus_pile`}
+                                                control={control}
+                                                render={({ field }) => <Input {...field} value={field.value ?? ''} placeholder='e.g., "Rp. 250.000,- / m"' />}
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemove(index)}>
+                                                <Trash2 className="h-4 w-4 text-destructive" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="mini_crane">Mini Crane</Label>
-                        <Input id="mini_crane" name="mini_crane" defaultValue={pricingTable?.mini_crane || ''} placeholder='e.g., "Rp. 250.000,- / m"'/>
-                        {state?.errors?.mini_crane && <p className="text-sm text-destructive">{state.errors.mini_crane.join(', ')}</p>}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="straus_pile">Straus Pile</Label>
-                        <Input id="straus_pile" name="straus_pile" defaultValue={pricingTable?.straus_pile || ''} placeholder='e.g., "Rp. 250.000,- / m"'/>
-                        {state?.errors?.straus_pile && <p className="text-sm text-destructive">{state.errors.straus_pile.join(', ')}</p>}
-                    </div>
-                </div>
-            </CardContent>
-            <CardFooter className="flex justify-end gap-2">
-                <Button variant="outline" asChild>
-                    <Link href="/dashboard/pricing">Cancel</Link>
-                </Button>
-                <SubmitButton isEditing={isEditing} />
-            </CardFooter>
-        </Card>
-    </form>
-  );
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mt-4"
+                        onClick={() => append({ size: '', alat_berat_hydraulic: '', mini_crane: '', straus_pile: '' })}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add Row
+                    </Button>
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                    <SubmitButton />
+                </CardFooter>
+            </Card>
+        </form>
+    );
 }
+
+    
