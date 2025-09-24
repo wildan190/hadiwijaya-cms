@@ -173,7 +173,8 @@ export function PricingEditor({ pricing }: { pricing: PricingTable[] }) {
                     </Button>
                 </CardContent>
                 <CardFooter className="flex justify-end">
-                    <SubmitButton />
+                   {/* The SubmitButton is not part of the main form element, but it will trigger the form submission */}
+                   <SubmitButton />
                 </CardFooter>
             </Card>
         </form>
