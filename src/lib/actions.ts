@@ -258,7 +258,7 @@ export async function deleteFaq(id: number) {
 
 // --- BLOG ACTIONS ---
 const MAX_FILE_SIZE = 1024 * 1024; // 1MB
-const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
 
 const blogSchema = z.object({
     title: z.string().min(1, 'Title is required'),
@@ -430,46 +430,58 @@ const pricingTableSchema = z.object({
 
 // For the dynamic create form
 const createMultiplePricingSchema = z.object({
-  items: z.array(pricingTableSchema),
+  items: z.array(pricingTableSchema).min(1, "You must add at least one pricing item."),
 });
 
 
 export async function createMultiplePricingTables(prevState: any, formData: FormData) {
   const jsonItems = formData.get('items') as string;
-  const items = JSON.parse(jsonItems);
-  const validatedFields = createMultiplePricingSchema.safeParse({ items });
-
-  if (!validatedFields.success) {
+  
+  if (!jsonItems) {
     return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: "Invalid data provided.",
+      message: "No items to create.",
     };
   }
   
-  const headers = await getAuthHeaders();
-  const errors: string[] = [];
+  try {
+    const items = JSON.parse(jsonItems);
+    const validatedFields = createMultiplePricingSchema.safeParse({ items });
 
-  for (const item of validatedFields.data.items) {
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/v1/admin/pricing-tables`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(item),
-      });
+    if (!validatedFields.success) {
+      return {
+        errors: validatedFields.error.flatten().fieldErrors,
+        message: "Invalid data provided.",
+      };
+    }
+    
+    const headers = await getAuthHeaders();
+    const errors: string[] = [];
 
-      if (!response.ok) {
-        const result = await response.json();
-        errors.push(`Failed to create item "${item.size}": ${result.message}`);
-      }
-    } catch (e) {
-      if (e instanceof Error) {
-        errors.push(`An error occurred for item "${item.size}": ${e.message}`);
+    for (const item of validatedFields.data.items) {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/pricing-tables`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(item),
+        });
+
+        if (!response.ok) {
+          const result = await response.json();
+          errors.push(`Failed to create item "${item.size}": ${result.message}`);
+        }
+      } catch (e) {
+        if (e instanceof Error) {
+          errors.push(`An error occurred for item "${item.size}": ${e.message}`);
+        }
       }
     }
-  }
 
-  if (errors.length > 0) {
-    return { message: errors.join('; ') };
+    if (errors.length > 0) {
+      return { message: errors.join('; ') };
+    }
+
+  } catch (e) {
+    return { message: 'Failed to parse pricing items.' };
   }
 
   revalidatePath('/dashboard/pricing');
@@ -534,4 +546,100 @@ export async function deletePricingTable(id: number) {
     }
 
     revalidatePath('/dashboard/pricing');
+}
+
+// --- LAYANAN ACTIONS ---
+const MAX_IMAGE_SIZE_2MB = 2 * 1024 * 1024;
+
+const imageSchema = z
+    .any()
+    .refine((file) => !file || typeof file === 'string' || file.size === 0 || file.size <= MAX_IMAGE_SIZE_2MB, `Max image size is 2MB.`)
+    .refine(
+        (file) => !file || typeof file === 'string' || file.size === 0 || ACCEPTED_IMAGE_TYPES.includes(file.type),
+        'Only .jpg, .jpeg, .png and .webp formats are supported.'
+    )
+    .optional();
+
+const layananSchema = z.object({
+    name: z.string().min(1, 'Name is required'),
+    subtitle: z.string().min(1, 'Subtitle is required'),
+    price: z.coerce.number().min(0, 'Price must be a positive number'),
+    location: z.string().min(1, 'Location is required'),
+    description: z.string().min(1, 'Description is required'),
+    picture1: imageSchema,
+    picture2: imageSchema,
+    picture3: imageSchema,
+    picture4: imageSchema,
+});
+
+
+export async function saveLayanan(id: number | null, prevState: any, formData: FormData) {
+    try {
+        const headers = await getAuthHeaders(true);
+        const data = Object.fromEntries(formData.entries());
+
+        const fieldsToDelete: (keyof typeof data)[] = ['picture1', 'picture2', 'picture3', 'picture4'];
+        for (const field of fieldsToDelete) {
+            if (data[field] && (typeof data[field] !== 'object' || (data[field] as File).size === 0)) {
+                delete data[field];
+                formData.delete(field);
+            }
+        }
+
+        const validatedFields = layananSchema.safeParse(data);
+
+        if (!validatedFields.success) {
+            return {
+                errors: validatedFields.error.flatten().fieldErrors,
+            };
+        }
+        
+        const url = id ? `${API_BASE_URL}/api/v1/admin/layanans/${id}` : `${API_BASE_URL}/api/v1/admin/layanans`;
+        if (id) {
+            formData.append('_method', 'PUT');
+        }
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: formData,
+        });
+
+        const result = await response.json();
+        
+        if (!response.ok) {
+            console.error('API Error:', result);
+            return { message: result.message || `Failed to ${id ? 'update' : 'create'} layanan.` };
+        }
+
+    } catch (e) {
+        if (e instanceof Error) return { message: e.message };
+        return { message: 'An unexpected error occurred.' };
+    }
+
+    revalidatePath('/dashboard/layanans');
+    redirect('/dashboard/layanans');
+}
+
+export async function deleteLayanan(id: number) {
+    try {
+        const headers = await getAuthHeaders();
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/layanans/${id}`, {
+            method: 'DELETE',
+            headers,
+        });
+
+        if (!response.ok) {
+            const result = await response.json();
+            throw new Error(result.message || 'Failed to delete layanan.');
+        }
+
+    } catch (error) {
+        if (error instanceof Error) {
+            return { message: error.message };
+        }
+        return { message: 'An unexpected error occurred' };
+    }
+
+    revalidatePath('/dashboard/layanans');
 }

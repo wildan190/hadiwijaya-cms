@@ -1,6 +1,6 @@
 'use server';
 
-import { SummaryData, DailyVisitor, TopBlog, Hero, Faq, PaginatedBlogs, Blog, Project, PricingTable } from '@/lib/definitions';
+import { SummaryData, DailyVisitor, TopBlog, Hero, Faq, PaginatedBlogs, Blog, Project, PricingTable, Layanan } from '@/lib/definitions';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
@@ -176,6 +176,36 @@ export async function getPricingTableById(token: string, id: number): Promise<Pr
         return await response.json();
     } catch (error) {
         console.error(`Error fetching Pricing Table with id ${id}:`, error);
+        return null;
+    }
+}
+
+export async function getLayanans(token: string): Promise<Layanan[]> {
+  try {
+    const headers = await getAuthHeaders(token);
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/layanans`, { headers, cache: 'no-store' });
+    if (!response.ok) {
+      console.error('Failed to fetch Layanans:', response.status, await response.text());
+      return [];
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching Layanans:", error);
+    return [];
+  }
+}
+
+export async function getLayananById(token: string, id: number): Promise<Layanan | null> {
+    try {
+        const headers = await getAuthHeaders(token);
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/layanans/${id}`, { headers, cache: 'no-store' });
+        if (!response.ok) {
+            console.error(`Failed to fetch Layanan with id ${id}:`, response.status, await response.text());
+            return null;
+        }
+        return await response.json();
+    } catch (error) {
+        console.error(`Error fetching Layanan with id ${id}:`, error);
         return null;
     }
 }

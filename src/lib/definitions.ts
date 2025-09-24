@@ -78,3 +78,16 @@ export type PricingTable = {
   mini_crane: string | null;
   straus_pile: string | null;
 };
+
+export type Layanan = {
+  id: number;
+  name: string;
+  subtitle: string;
+  price: number;
+  location: string;
+  description: string;
+  picture1: string | null;
+  picture2: string | null;
+  picture3: string | null;
+  picture4: string | null;
+};

@@ -14,6 +14,7 @@ import {
   Newspaper,
   Briefcase,
   Tags,
+  ShoppingBag,
 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -87,6 +88,12 @@ export function DashboardClientLayout({
       icon: Tags,
       href: '/dashboard/pricing',
       isActive: pathname.startsWith('/dashboard/pricing'),
+    },
+    {
+      title: 'Layanan',
+      icon: ShoppingBag,
+      href: '/dashboard/layanans',
+      isActive: pathname.startsWith('/dashboard/layanans'),
     },
   ];
 
