@@ -92,7 +92,12 @@ export function DashboardClientLayout({
 
   const getPageTitle = () => {
     const activeItem = menuItems.find(item => item.href !== '/dashboard' && pathname.startsWith(item.href));
-    return activeItem ? activeItem.title : 'Dashboard';
+    if (activeItem) {
+      if (pathname.includes('/create')) return `Create ${activeItem.title}`;
+      if (pathname.includes('/edit')) return `Edit ${activeItem.title}`;
+      return activeItem.title;
+    }
+    return 'Dashboard';
   }
 
   return (
