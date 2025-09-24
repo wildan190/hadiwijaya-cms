@@ -170,22 +170,15 @@ export async function saveHero(
     const url = id
       ? `${API_BASE_URL}/api/v1/admin/heroes/${id}`
       : `${API_BASE_URL}/api/v1/admin/heroes`;
-
-    const body = new FormData();
-    body.append('title', validatedFields.data.title);
-    if (validatedFields.data.subtitle) {
-      body.append('subtitle', validatedFields.data.subtitle);
-    }
-    if (id) {
-      body.append('_method', 'PUT');
-    }
+    
+    const method = id ? 'PUT' : 'POST';
 
     const response = await fetch(url, {
-      method: 'POST',
-      headers,
+      method: method,
+      headers: headers,
       body: JSON.stringify(validatedFields.data),
     });
-
+    
     const result = await response.json();
 
     if (!response.ok) {
@@ -256,10 +249,11 @@ export async function saveFaq(id: number | null, prevState: any, formData: FormD
 
       const headers = await getAuthHeaders();
       const url = id ? `${API_BASE_URL}/api/v1/admin/faqs/${id}` : `${API_BASE_URL}/api/v1/admin/faqs`;
+      const method = id ? 'PUT' : 'POST';
 
       const response = await fetch(url, {
-          method: id ? 'PUT' : 'POST',
-          headers,
+          method: method,
+          headers: headers,
           body: JSON.stringify(validatedFields.data),
       });
       
@@ -501,4 +495,80 @@ export async function deleteProject(id: number) {
     }
 
     revalidatePath('/dashboard/projects');
+}
+
+// --- PRICING TABLE ACTIONS ---
+const pricingTableSchema = z.object({
+    size: z.string().min(1, 'Size is required'),
+    alat_berat_hydraulic: z.string().nullable(),
+    mini_crane: z.string().nullable(),
+    straus_pile: z.string().nullable(),
+});
+
+export async function savePricingTable(id: number | null, prevState: any, formData: FormData) {
+    try {
+        const validatedFields = pricingTableSchema.safeParse(Object.fromEntries(formData.entries()));
+
+        if (!validatedFields.success) {
+            return {
+                errors: validatedFields.error.flatten().fieldErrors,
+                message: 'Invalid data provided.',
+            };
+        }
+
+        const headers = await getAuthHeaders();
+        const url = id ? `${API_BASE_URL}/api/v1/admin/pricing-tables/${id}` : `${API_BASE_URL}/api/v1/admin/pricing-tables`;
+        const method = id ? 'PUT' : 'POST';
+
+        const response = await fetch(url, {
+            method: method,
+            headers: headers,
+            body: JSON.stringify(validatedFields.data),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            return { message: result.message || `Failed to ${id ? 'update' : 'create'} pricing table.` };
+        }
+
+        const session = await getSession();
+        if (result.token && session) {
+            await createSession({ user: session.user, token: result.token });
+        }
+    } catch (e) {
+        if (e instanceof Error) return { message: e.message };
+        return { message: 'An unexpected error occurred.' };
+    }
+
+    revalidatePath('/dashboard/pricing');
+    redirect('/dashboard/pricing');
+}
+
+export async function deletePricingTable(id: number) {
+    try {
+        const headers = await getAuthHeaders();
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/pricing-tables/${id}`, {
+            method: 'DELETE',
+            headers,
+        });
+
+        if (!response.ok) {
+            const result = await response.json();
+            throw new Error(result.message || 'Failed to delete pricing table.');
+        }
+
+        const result = await response.json();
+        const session = await getSession();
+        if (result.token && session) {
+            await createSession({ user: session.user, token: result.token });
+        }
+    } catch (error) {
+        if (error instanceof Error) {
+            return { message: error.message };
+        }
+        return { message: 'An unexpected error occurred' };
+    }
+
+    revalidatePath('/dashboard/pricing');
 }

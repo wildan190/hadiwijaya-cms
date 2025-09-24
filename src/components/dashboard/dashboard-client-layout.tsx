@@ -13,6 +13,7 @@ import {
   HelpCircle,
   Newspaper,
   Briefcase,
+  Tags,
 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -81,7 +82,18 @@ export function DashboardClientLayout({
       href: '/dashboard/projects',
       isActive: pathname.startsWith('/dashboard/projects'),
     },
+    {
+      title: 'Pricing',
+      icon: Tags,
+      href: '/dashboard/pricing',
+      isActive: pathname.startsWith('/dashboard/pricing'),
+    },
   ];
+
+  const getPageTitle = () => {
+    const activeItem = menuItems.find(item => item.href !== '/dashboard' && pathname.startsWith(item.href));
+    return activeItem ? activeItem.title : 'Dashboard';
+  }
 
   return (
     <SidebarProvider>
@@ -189,17 +201,7 @@ export function DashboardClientLayout({
               <SidebarTrigger className="lg:hidden" />
               <div className="hidden md:block">
                 <h2 className="text-xl font-semibold text-gray-900">
-                  {pathname === '/dashboard'
-                    ? 'Dashboard'
-                    : pathname.startsWith('/dashboard/heroes')
-                    ? 'Heroes'
-                    : pathname.startsWith('/dashboard/faqs')
-                    ? 'FAQs'
-                    : pathname.startsWith('/dashboard/blogs')
-                    ? 'Blogs'
-                    : pathname.startsWith('/dashboard/projects')
-                    ? 'Projects'
-                    : 'Dashboard'}
+                  {getPageTitle()}
                 </h2>
                 <p className="text-sm text-gray-500">
                   Welcome back, {user.name?.split(' ')[0]}

@@ -43,14 +43,6 @@ export type Faq = {
   answer: string;
 };
 
-export type PaginatedFaqs = {
-  data: Faq[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-};
-
 export type Blog = {
   id: number;
   title: string;
@@ -79,10 +71,10 @@ export type Project = {
   picture_upload: string | null;
 };
 
-export type PaginatedProjects = {
-  data: Project[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
+export type PricingTable = {
+  id: number;
+  size: string;
+  alat_berat_hydraulic: string | null;
+  mini_crane: string | null;
+  straus_pile: string | null;
 };

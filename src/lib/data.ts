@@ -1,6 +1,6 @@
 'use server';
 
-import { SummaryData, DailyVisitor, TopBlog, Hero, Faq, PaginatedBlogs, Blog, Project, PaginatedFaqs, PaginatedProjects } from '@/lib/definitions';
+import { SummaryData, DailyVisitor, TopBlog, Hero, Faq, PaginatedBlogs, Blog, Project, PricingTable } from '@/lib/definitions';
 
 const API_BASE_URL = 'https://opposed-eddie-roll-next.trycloudflare.com';
 
@@ -60,18 +60,18 @@ export async function getHeroes(token: string): Promise<Hero[]> {
   }
 }
 
-export async function getFaqs(token: string): Promise<Faq[]> {
+export async function getFaqs(token: string): Promise<Faq[] | null> {
   try {
     const headers = await getAuthHeaders(token);
     const response = await fetch(`${API_BASE_URL}/api/v1/admin/faqs`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch FAQs:', response.status, await response.text());
-      return [];
+      return null;
     }
     return await response.json();
   } catch (error) {
     console.error("Error fetching FAQs:", error);
-    return [];
+    return null;
   }
 }
 
@@ -120,18 +120,18 @@ export async function getBlogById(token: string, id: number): Promise<Blog | nul
     }
 }
 
-export async function getProjects(token: string): Promise<Project[]> {
+export async function getProjects(token: string): Promise<Project[] | null> {
   try {
     const headers = await getAuthHeaders(token);
     const response = await fetch(`${API_BASE_URL}/api/v1/admin/projects`, { headers, cache: 'no-store' });
     if (!response.ok) {
       console.error('Failed to fetch Projects:', response.status, await response.text());
-      return [];
+      return null;
     }
     return await response.json();
   } catch (error) {
     console.error("Error fetching Projects:", error);
-    return [];
+    return null;
   }
 }
 
@@ -146,6 +146,36 @@ export async function getProjectById(token: string, id: number): Promise<Project
         return await response.json();
     } catch (error) {
         console.error(`Error fetching Project with id ${id}:`, error);
+        return null;
+    }
+}
+
+export async function getPricingTables(token: string): Promise<PricingTable[] | null> {
+  try {
+    const headers = await getAuthHeaders(token);
+    const response = await fetch(`${API_BASE_URL}/api/v1/admin/pricing-tables`, { headers, cache: 'no-store' });
+    if (!response.ok) {
+      console.error('Failed to fetch Pricing Tables:', response.status, await response.text());
+      return null;
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching Pricing Tables:", error);
+    return null;
+  }
+}
+
+export async function getPricingTableById(token: string, id: number): Promise<PricingTable | null> {
+    try {
+        const headers = await getAuthHeaders(token);
+        const response = await fetch(`${API_BASE_URL}/api/v1/admin/pricing-tables/${id}`, { headers, cache: 'no-store' });
+        if (!response.ok) {
+            console.error(`Failed to fetch Pricing Table with id ${id}:`, response.status, await response.text());
+            return null;
+        }
+        return await response.json();
+    } catch (error) {
+        console.error(`Error fetching Pricing Table with id ${id}:`, error);
         return null;
     }
 }
