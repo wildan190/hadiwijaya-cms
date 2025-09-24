@@ -39,6 +39,7 @@ export default async function ProjectsPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead className="w-[50px]">No.</TableHead>
                                 <TableHead className="w-[100px]">Image</TableHead>
                                 <TableHead>Title</TableHead>
                                 <TableHead>Location</TableHead>
@@ -47,8 +48,9 @@ export default async function ProjectsPage() {
                         </TableHeader>
                         <TableBody>
                             {projects && projects.length > 0 ? (
-                                projects.map((project) => (
+                                projects.map((project, index) => (
                                     <TableRow key={project.id}>
+                                        <TableCell>{index + 1}</TableCell>
                                         <TableCell>
                                             {project.picture_upload ? (
                                                 <div className="relative h-16 w-16 overflow-hidden rounded-md">
@@ -75,7 +77,7 @@ export default async function ProjectsPage() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={4} className="text-center">
+                                    <TableCell colSpan={5} className="text-center">
                                         No projects found.
                                     </TableCell>
                                 </TableRow>

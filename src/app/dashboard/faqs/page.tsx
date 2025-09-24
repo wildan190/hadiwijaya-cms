@@ -37,6 +37,7 @@ export default async function FaqsPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead className="w-[50px]">No.</TableHead>
                                 <TableHead>Category</TableHead>
                                 <TableHead>Question</TableHead>
                                 <TableHead className="w-[100px] text-right">Actions</TableHead>
@@ -44,8 +45,9 @@ export default async function FaqsPage() {
                         </TableHeader>
                         <TableBody>
                             {faqs && faqs.length > 0 ? (
-                                faqs.map((faq) => (
+                                faqs.map((faq, index) => (
                                     <TableRow key={faq.id}>
+                                        <TableCell>{index + 1}</TableCell>
                                         <TableCell className="font-medium">{faq.category}</TableCell>
                                         <TableCell>{faq.question}</TableCell>
                                         <TableCell className="text-right">
@@ -55,7 +57,7 @@ export default async function FaqsPage() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={3} className="text-center">
+                                    <TableCell colSpan={4} className="text-center">
                                         No FAQs found.
                                     </TableCell>
                                 </TableRow>

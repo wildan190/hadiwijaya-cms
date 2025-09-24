@@ -44,6 +44,7 @@ export default async function PricingPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead className="w-[50px]">No.</TableHead>
                                 <TableHead>Size</TableHead>
                                 <TableHead className="text-center">Alat Berat Hydraulic</TableHead>
                                 <TableHead className="text-center">Mini Crane</TableHead>
@@ -53,8 +54,9 @@ export default async function PricingPage() {
                         </TableHeader>
                         <TableBody>
                             {pricingData && pricingData.length > 0 ? (
-                                pricingData.map((item) => (
+                                pricingData.map((item, index) => (
                                     <TableRow key={item.id}>
+                                        <TableCell>{index + 1}</TableCell>
                                         <TableCell className="font-medium">{item.size}</TableCell>
                                         <TableCell className="text-center">{renderPrice(item.alat_berat_hydraulic)}</TableCell>
                                         <TableCell className="text-center">{renderPrice(item.mini_crane)}</TableCell>
@@ -66,7 +68,7 @@ export default async function PricingPage() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="text-center">
+                                    <TableCell colSpan={6} className="text-center">
                                         No pricing data found.
                                     </TableCell>
                                 </TableRow>

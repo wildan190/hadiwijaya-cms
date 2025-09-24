@@ -40,6 +40,7 @@ export default async function BlogsPage({ searchParams }: { searchParams?: { pag
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead className="w-[50px]">No.</TableHead>
                                 <TableHead>Title</TableHead>
                                 <TableHead>Category</TableHead>
                                 <TableHead>Status</TableHead>
@@ -49,8 +50,9 @@ export default async function BlogsPage({ searchParams }: { searchParams?: { pag
                         </TableHeader>
                         <TableBody>
                             {blogsData && blogsData.data.length > 0 ? (
-                                blogsData.data.map((blog) => (
+                                blogsData.data.map((blog, index) => (
                                     <TableRow key={blog.id}>
+                                        <TableCell>{(blogsData.per_page * (blogsData.current_page - 1)) + index + 1}</TableCell>
                                         <TableCell className="font-medium max-w-sm truncate">{blog.title}</TableCell>
                                         <TableCell>{blog.category}</TableCell>
                                         <TableCell>
@@ -66,7 +68,7 @@ export default async function BlogsPage({ searchParams }: { searchParams?: { pag
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="text-center">
+                                    <TableCell colSpan={6} className="text-center">
                                         No blogs found.
                                     </TableCell>
                                 </TableRow>
