@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { useFieldArray, useForm, Controller } from 'react-hook-form';
+import { useFieldArray, useForm, Controller, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { PricingTable } from '@/lib/definitions';
@@ -14,7 +14,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle, PlusCircle, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Label } from '@/components/ui/label';
 
 const pricingItemSchema = z.object({
     id: z.number().optional(),
@@ -65,13 +64,6 @@ export function PricingEditor({ pricing }: { pricing: PricingTable[] }) {
     });
 
     const [state, formAction] = useActionState(batchUpdatePricingTables, undefined);
-
-    const handleFormSubmit = (data: FormData) => {
-        const formData = new FormData();
-        formData.append('items', JSON.stringify(data.items));
-        formData.append('deleted_ids', JSON.stringify(deletedIds));
-        formAction(formData);
-    };
     
     useEffect(() => {
         if (state?.message) {
@@ -95,8 +87,15 @@ export function PricingEditor({ pricing }: { pricing: PricingTable[] }) {
         remove(index);
     };
 
+    const processSubmit: SubmitHandler<FormData> = (data) => {
+        const formData = new FormData();
+        formData.append('items', JSON.stringify(data.items));
+        formData.append('deleted_ids', JSON.stringify(deletedIds));
+        formAction(formData);
+    }
+
     return (
-        <form onSubmit={handleSubmit(handleFormSubmit)}>
+        <form onSubmit={handleSubmit(processSubmit)}>
             <Card>
                 <CardHeader>
                     <CardTitle>Pricing Editor</CardTitle>
@@ -180,5 +179,3 @@ export function PricingEditor({ pricing }: { pricing: PricingTable[] }) {
         </form>
     );
 }
-
-    
