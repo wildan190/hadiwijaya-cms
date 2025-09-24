@@ -53,7 +53,7 @@ export function PricingForm({ pricing }: { pricing?: PricingTable | null }) {
 function CreateForm() {
   const [state, formAction] = useActionState(createMultiplePricingTables, undefined);
 
-  const { register, control, handleSubmit, formState: { errors } } = useForm<MultiplePricingValues>({
+  const { register, control, watch, formState: { errors } } = useForm<MultiplePricingValues>({
     resolver: zodResolver(multiplePricingSchema),
     defaultValues: {
       items: [{ size: '', alat_berat_hydraulic: '', mini_crane: '', straus_pile: '' }],
@@ -64,16 +64,12 @@ function CreateForm() {
     control,
     name: "items",
   });
-
-  const onFormSubmit = (data: MultiplePricingValues) => {
-    const formData = new FormData();
-    formData.append('items', JSON.stringify(data.items));
-    formAction(formData);
-  };
+  
+  const watchedItems = watch('items');
 
   return (
-     <form action={formAction} onSubmit={handleSubmit(onFormSubmit)}>
-       <input type="hidden" name="items" value={JSON.stringify(control._getWatch('items'))} />
+     <form action={formAction}>
+       <input type="hidden" name="items" value={JSON.stringify(watchedItems)} />
        <Card>
          <CardHeader>
            <CardTitle>Create New Pricing Tiers</CardTitle>
